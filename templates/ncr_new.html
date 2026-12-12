@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Raise NCR') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('qa.ncr_list') }}">← NCR</a></p>
+<h1>{{ _('Raise NCR') }}</h1>
+<div class="card"><form method="post">{{ csrf_input }}
+  <label class="req" for="d">{{ _('Department') }}</label>
+  <select id="d" name="department_id" required>{% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if d['id']==current_user['department_id'] }}>{{ dname(d) }}</option>{% endfor %}</select>
+  <label for="s">SOP ({{ _('optional') }})</label>
+  <select id="s" name="sop_id"><option value="">-</option>{% for s in sops %}<option value="{{ s['id'] }}">{{ s['sop_no'] }} · {{ s['title'] }}</option>{% endfor %}</select>
+  <label class="req" for="t">{{ _('Title') }}</label><input id="t" name="title" required maxlength="150">
+  <label class="req" for="ds">{{ _('What went wrong?') }}</label><textarea id="ds" name="description" required></textarea>
+  <label class="req" for="sv">{{ _('Severity') }}</label>
+  <select id="sv" name="severity">{% for v in severities %}<option>{{ v }}</option>{% endfor %}</select>
+  <div class="help">{{ _('Minor: small, no effect on the customer. Major: affects product or process. Critical: safety or customer impact.') }}</div>
+  <label for="c">{{ _('Immediate action taken (containment)') }}</label><textarea id="c" name="containment"></textarea>
+  <div class="actions"><button class="btn orange">{{ _('Raise NCR') }}</button></div></form></div>
+{% endblock %}

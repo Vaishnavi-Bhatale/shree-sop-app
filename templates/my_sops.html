@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip with context %}
+{% block title %}{{ _('My SOPs') }}{% endblock %}
+{% block content %}
+<h1>{{ _('My SOPs') }}</h1>
+<p class="muted small">{{ _('Your reading, understanding and training record.') }}</p>
+<div class="list">
+  {% for r in rows %}
+  <a class="item" href="{{ url_for('rev_view', rev_id=r['revision_id']) }}">
+    <div class="t">{{ r['sop_no'] }} · {{ r['title'] }}</div>
+    <div class="meta">{{ dname(r) }} · {{ _('Revision') }} {{ r['rev_no'] }}</div>
+    <div style="margin-top:6px">{{ chip(r['status']) }}
+      {% if r['rev_status'] != 'Active' %}<span class="chip Obsolete">{{ _('Obsolete') }}</span>{% endif %}
+      {% if r['completed_at'] %}<span class="small muted"> {{ r['completed_at']|fdt }}{% if r['quiz_total'] %} · {{ _('Quiz') }} {{ r['quiz_score'] }}/{{ r['quiz_total'] }}{% endif %}</span>{% endif %}</div>
+  </a>
+  {% else %}<div class="card">{{ _('No SOPs have been assigned to you yet.') }}</div>{% endfor %}
+</div>
+{% endblock %}

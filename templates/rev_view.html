@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_m.html" import chip, bar with context %}
+{% block title %}{{ sop['sop_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('library') }}">← {{ _('SOP Library') }}</a></p>
+
+{% if rev['status'] == 'Obsolete' %}<div class="banner off">⛔ {{ _('OBSOLETE – do not use as a working instruction. Kept for audit only.') }}</div>
+{% elif rev['status'] != 'Active' %}<div class="banner info">ℹ {{ _('This revision is not yet an official working instruction.') }}</div>{% endif %}
+
+<h1>{{ rev['title'] }}</h1>
+<p>{{ chip(rev['status']) }} <span class="mono">{{ sop['sop_no'] }}</span> · {{ _('Revision') }} {{ rev['rev_no'] }}</p>
+
+<div class="card">
+  <div class="sopmeta">
+    <div><b>{{ _('Department') }}</b>{{ dname(sop, 'dept_') }}</div>
+    <div><b>{{ _('Process Name') }}</b>{{ rev['process_name'] }}</div>
+    <div><b>{{ _('Created By') }}</b>{{ created_by }}</div>
+    <div><b>{{ _('Approved By') }}</b>{{ approved_by or '-' }}</div>
+    <div><b>{{ _('Creation Date') }}</b>{{ rev['created_at']|fdate }}</div>
+    <div><b>{{ _('Last Updated Date') }}</b>{{ rev['updated_at']|fdate }}</div>
+    <div><b>{{ _('Revision Number') }}</b>{{ rev['rev_no'] }}</div>
+    <div><b>{{ _('Effective Date') }}</b>{{ rev['effective_date']|fdate }}</div>
+  </div>
+  <div class="actions noprint">
+    <a class="btn ghost small" href="{{ url_for('rev_print', rev_id=rev['id']) }}" target="_blank">🖨 {{ _('Print / Save as PDF') }}</a>
+    {% if can_edit %}<a class="btn small" href="{{ url_for('rev_edit', rev_id=rev['id']) }}">✏ {{ _('Edit') }}</a>{% endif %}
+    {% if can_new_rev %}<form method="post" action="{{ url_for('sop_new_revision', sop_id=sop['id']) }}">{{ csrf_input }}<button class="btn small orange">＋ {{ _('Create new revision') }}</button></form>{% endif %}
+    {% if can_assign %}<a class="btn ghost small" href="{{ url_for('sop_assign', sop_id=sop['id']) }}">👥 {{ _('Assign to other people') }}</a>{% endif %}
+  </div>
+</div>
+
+{% if rev['review_note'] and rev['status'] == 'Draft' %}
+<div class="card bad"><b>{{ _('Returned for changes') }}</b> ({{ reviewed_by }}, {{ rev['reviewed_at']|fdt }}):<br>{{ rev['review_note']|para }}</div>
+{% endif %}
+{% if rev['rev_no'] > 1 and (rev['change_summary'] or rev['auto_changes']) %}
+<div class="card">
+  <h3 style="margin-top:0">{{ _('What changed in this revision') }}</h3>
+  {% if rev['change_summary'] %}<p>{{ rev['change_summary']|para }}</p>{% endif %}
+  {% if rev['change_reason'] %}<p><b>{{ _('Why') }}:</b> {{ rev['change_reason']|para }}</p>{% endif %}
+  {% if rev['auto_changes'] %}<p class="small muted">{{ _('Sections changed') }}: {{ rev['auto_changes'] }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if rev['status'] == 'Active' and (rev['daily_checklist'] or can_start_checklist) %}
+<div class="card noprint">
+  {% if rev['daily_checklist'] %}<b>✅ {{ _('This SOP has a daily checklist.') }}</b>{% else %}<b>📋 {{ _('Checklist') }}</b>{% endif %}
+  {% if can_start_checklist %}<form method="post" action="{{ url_for('chk.start', sop_id=sop['id']) }}">{{ csrf_input }}<div class="actions"><button class="btn orange">▶ {{ _('Start / open my checklist for today') }}</button></div></form>{% endif %}
+</div>
+{% endif %}
+{% if iso_all %}
+<div class="card noprint"><b>📑 ISO 9001</b>
+  <div style="margin:6px 0">{% for c in iso_all if c['id'] in iso_tagged %}<span class="chip Approved" title="{{ c['title'] }}">{{ c['code'] }}</span> {% else %}<span class="muted small">{{ _('No ISO clause tagged yet.') }}</span>{% endfor %}</div>
+  {% if can_tag_iso %}<details class="fold" style="margin-top:8px"><summary>{{ _('Tag ISO clauses') }}</summary><div>
+    <form method="post" action="{{ url_for('iso.set_clauses', sop_id=sop['id']) }}">{{ csrf_input }}<input type="hidden" name="rev_id" value="{{ rev['id'] }}">
+      {% for c in iso_all if '.' in c['code'] %}<label class="inl" style="margin:4px 0"><input type="checkbox" name="clause" value="{{ c['id'] }}" {{ 'checked' if c['id'] in iso_tagged }}> <span><b class="mono">{{ c['code'] }}</b> {{ c['title'] }}</span></label>{% endfor %}
+      <div class="actions"><button class="btn small">{{ _('Save tags') }}</button></div></form></div></details>{% endif %}
+</div>
+{% endif %}
+
+{# ---- workflow actions ---- #}
+{% if can_approve or can_review or can_activate or can_obsolete or can_delete %}
+<div class="card noprint">
+  <h3 style="margin-top:0">{{ _('Actions') }}</h3>
+  {% if can_approve %}
+  <form method="post" action="{{ url_for('rev_approve', rev_id=rev['id']) }}">{{ csrf_input }}
+    <label for="ap_note">{{ _('Approval note (optional)') }}</label><input type="text" id="ap_note" name="note">
+    <div class="actions"><button class="btn green">✔ {{ _('Approve this SOP') }}</button></div>
+  </form>
+  {% elif rev['status'] == 'Under Review' and can_review and rev['created_by'] == current_user['id'] %}
+  <p class="muted small">{{ _('You created this SOP, so another authorised person must approve it.') }}</p>
+  {% endif %}
+  {% if can_activate %}
+  <form method="post" action="{{ url_for('rev_activate', rev_id=rev['id']) }}" data-confirm="{{ _('Make this the official Active SOP and notify employees?') }}">{{ csrf_input }}
+    <div class="actions"><button class="btn green">🚀 {{ _('Activate (make official)') }}</button></div>
+    <p class="help">{{ _('The previous Active revision becomes Obsolete. Affected employees are notified and must acknowledge.') }}</p>
+  </form>
+  {% endif %}
+  {% if can_review %}
+  <form method="post" action="{{ url_for('rev_return', rev_id=rev['id']) }}">{{ csrf_input }}
+    <label for="rt_note">{{ _('Return to author – what must be corrected?') }}</label><textarea id="rt_note" name="note" rows="2"></textarea>
+    <div class="actions"><button class="btn red">↩ {{ _('Return for changes') }}</button></div>
+  </form>
+  {% endif %}
+  {% if can_obsolete %}
+  <form method="post" action="{{ url_for('rev_obsolete', rev_id=rev['id']) }}" data-confirm="{{ _('Withdraw this SOP? Employees will be told not to use it.') }}">{{ csrf_input }}
+    <label for="ob_note">{{ _('Reason for withdrawing this SOP') }}</label><input type="text" id="ob_note" name="note">
+    <div class="actions"><button class="btn red">⛔ {{ _('Mark as Obsolete') }}</button></div>
+  </form>
+  {% endif %}
+  {% if can_delete %}
+  <form method="post" action="{{ url_for('rev_delete', rev_id=rev['id']) }}" data-confirm="{{ _('Delete this draft permanently?') }}">{{ csrf_input }}
+    <button class="btn ghost small">🗑 {{ _('Delete draft') }}</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+{# ---- acknowledgement ---- #}
+{% if ack %}
+<div class="ackbox noprint" style="margin-bottom:14px">
+  {% if ack['status'] == 'Completed' %}
+    <b>✅ {{ _('You have read and understood this SOP.') }}</b><br>
+    <span class="small">{{ ack['completed_at']|fdt }}{% if ack['quiz_total'] %} · {{ _('Quiz') }} {{ ack['quiz_score'] }}/{{ ack['quiz_total'] }}{% endif %}</span>
+  {% else %}
+    <b>{{ _('Please read this SOP fully, then confirm below.') }}</b>
+    <form method="post" action="{{ url_for('rev_ack', rev_id=rev['id']) }}">{{ csrf_input }}
+      <label class="inline"><input type="checkbox" name="confirm" value="1"> {{ _('I have read and understood this SOP') }}</label>
+      <button class="btn orange block">{% if has_quiz %}📝 {{ _('Continue to understanding quiz') }}{% else %}✔ {{ _('Mark as Read & Understood') }}{% endif %}</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% if ack_stats and rev['status'] == 'Active' and ack_stats['total'] %}
+<div class="card noprint"><div class="barrow"><div class="top"><span>{{ _('Employee acknowledgement') }}</span><b>{{ ack_stats['done'] or 0 }}/{{ ack_stats['total'] }}</b></div>
+{{ bar(((ack_stats['done'] or 0) * 100 / ack_stats['total'])|round|int) }}</div></div>
+{% endif %}
+
+{# ---- SOP body ---- #}
+<div class="sec"><h3>{{ _('Purpose') }}</h3>{{ rev['purpose']|para }}</div>
+<div class="sec"><h3>{{ _('Scope') }}</h3>{{ rev['scope']|para }}</div>
+<div class="sec"><h3>{{ _('Responsibility') }}</h3>{{ rev['responsibility']|para }}</div>
+{% if rev['tools_materials'] %}<div class="sec"><h3>{{ _('Required Tools & Materials') }}</h3><ul>{% for l in rev['tools_materials']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['safety_precautions'] %}<div class="sec safety"><h3>⚠ {{ _('Safety Precautions') }}</h3><ul>{% for l in rev['safety_precautions']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+
+<h2>{{ _('Step-by-step Work Instructions') }}</h2>
+<ol class="steps">
+  {% for s in steps %}<li><div>{% if s['is_critical'] %}<span class="tag crit">{{ _('CRITICAL') }}</span>{% endif %}{% if s['photo_required'] %}<span class="tag photo">📷 {{ _('PHOTO PROOF') }}</span>{% endif %}{{ s['instruction']|para }}</div></li>{% endfor %}
+</ol>
+
+{% if rev['quality_checkpoints'] %}<div class="sec quality"><h3>✔ {{ _('Quality Checkpoints') }}</h3><ul>{% for l in rev['quality_checkpoints']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['expected_output'] %}<div class="sec"><h3>{{ _('Expected Output') }}</h3>{{ rev['expected_output']|para }}</div>{% endif %}
+{% if rev['common_mistakes'] %}<div class="sec mistakes"><h3>✖ {{ _('Common Mistakes to Avoid') }}</h3><ul>{% for l in rev['common_mistakes']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['verification_checklist'] %}<div class="sec"><h3>{{ _('Checklist for Verification') }}</h3><ul style="list-style:'☐ ';">{% for l in rev['verification_checklist']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+
+{% if attachments %}
+<h2>{{ _('Photographs, Videos and Reference Documents') }}</h2>
+<div class="media">
+  {% for a in attachments %}
+    {% if a['kind'] == 'photo' %}<figure><img src="{{ url_for('attachment', att_id=a['id']) }}" alt="{{ a['original_name'] }}" loading="lazy"><figcaption class="small muted">{{ a['original_name'] }}</figcaption></figure>
+    {% elif a['kind'] == 'video' %}<figure><video controls preload="metadata" src="{{ url_for('attachment', att_id=a['id']) }}"></video><figcaption class="small muted">{{ a['original_name'] }}</figcaption></figure>
+    {% else %}<p><a class="btn ghost small" href="{{ url_for('attachment', att_id=a['id']) }}">📄 {{ a['original_name'] }}</a></p>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>{{ _('Revision History') }}</h2>
+<div class="tablewrap"><table>
+  <tr><th>{{ _('Rev') }}</th><th>{{ _('Status') }}</th><th>{{ _('What changed / why') }}</th><th>{{ _('By') }}</th><th>{{ _('Approved') }}</th></tr>
+  {% for h in history %}
+  <tr>
+    <td><a href="{{ url_for('rev_view', rev_id=h['id']) }}">{{ h['rev_no'] }}</a></td>
+    <td>{{ chip(h['status']) }}{% if h['obsolete_reason'] %}<div class="small muted">{{ h['obsolete_reason'] }}</div>{% endif %}</td>
+    <td>{% if h['rev_no'] == 1 %}<span class="muted">{{ _('Original issue') }}</span>{% else %}{{ h['change_summary'] or '-' }}{% if h['change_reason'] %}<div class="small muted">{{ _('Why') }}: {{ h['change_reason'] }}</div>{% endif %}{% if h['auto_changes'] %}<div class="small muted">{{ h['auto_changes'] }}</div>{% endif %}{% endif %}</td>
+    <td>{{ h['creator'] }}<div class="small muted">{{ h['created_at']|fdate }}</div></td>
+    <td>{{ h['approver'] or '-' }}<div class="small muted">{{ h['approved_at']|fdate }}</div></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{{ discussion('rev', rev['id']) }}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip, bar with context %}
+{% block title %}{{ _('Home') }}{% endblock %}
+{% block content %}
+<h1>{{ _('Welcome') }}, {{ current_user['full_name'] }}</h1>
+
+{% if my_pending %}
+<div class="card warn">
+  <h2 style="margin-top:0">📌 {{ _('SOPs waiting for your acknowledgement') }} ({{ my_pending|length }})</h2>
+  <div class="list">
+  {% for a in my_pending %}
+    <a class="item" href="{{ url_for('rev_view', rev_id=a['rid']) }}">
+      <div class="t">{{ a['sop_no'] }} · {{ a['title'] }}</div>
+      <div class="meta">{{ dname(a) }} · {{ _('Revision') }} {{ a['rev_no'] }}</div>
+    </a>
+  {% endfor %}
+  </div>
+</div>
+{% elif not can('view_all') %}
+<div class="card good">✅ {{ _('You have no pending SOPs. Well done!') }}</div>
+{% endif %}
+
+{% if stats %}
+<div class="grid">
+  <a class="stat" href="{{ url_for('library') }}"><div class="n">{{ stats.total }}</div><div class="l">{{ _('Total SOPs') }}</div></a>
+  <a class="stat green" href="{{ url_for('library', status='Active') }}"><div class="n">{{ stats.active }}</div><div class="l">{{ _('Active SOPs') }}</div></a>
+  <a class="stat amber" href="{{ url_for('library', status='Under Review') }}"><div class="n">{{ stats.review }}</div><div class="l">{{ _('SOPs under review') }}</div></a>
+  <a class="stat orange" href="{{ url_for('training') }}"><div class="n">{{ stats.pending_acks }}</div><div class="l">{{ _('Pending acknowledgements') }}</div></a>
+</div>
+
+{% if pending_review %}
+<h2>{{ _('Needs your attention') }}</h2>
+<div class="list">
+  {% for r in pending_review %}
+  <a class="item" href="{{ url_for('rev_view', rev_id=r['id']) }}">
+    <div class="t">{{ r['sop_no'] }} · {{ r['title'] }} {{ chip(r['status']) }}</div>
+    <div class="meta">{{ dname(r) }} · {{ _('Revision') }} {{ r['rev_no'] }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>{{ _('Department-wise SOP training completion') }}</h2>
+<div class="card">
+  {% for b in dept_bars %}
+  <div class="barrow">
+    <div class="top"><span>{{ dname(b.dept) }} <span class="muted small">({{ b.sops }} {{ _('active SOPs') }})</span></span>
+      <b>{% if b.pct is none %}<span class="muted">{{ _('No data') }}</span>{% else %}{{ b.pct }}%{% endif %}</b></div>
+    {{ bar(b.pct) }}
+  </div>
+  {% else %}<p class="muted">{{ _('No departments') }}</p>{% endfor %}
+  <p class="help">{{ _('Share of employees who have read, understood (and passed the quiz for) the Active SOPs of each department.') }}</p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">{{ _('Coming in the next phases') }}</h3>
+  <p class="muted small">{{ _('Daily checklist compliance, audits, improvement suggestions, CAPA and monthly improvement trends will appear here as those modules are switched on.') }}</p>
+</div>
+{% endif %}
+
+<h2>{{ _('Recent notifications') }}</h2>
+<div class="list">
+  {% for n in recent %}
+  <a class="item" href="{{ url_for('notification_go', nid=n['id']) }}">
+    <div class="t">{% if not n['is_read'] %}🔵 {% endif %}{{ n['title'] }}</div><div class="meta">{{ n['created_at']|fdt }}</div>
+  </a>
+  {% else %}<p class="muted">{{ _('No notifications yet.') }}</p>{% endfor %}
+</div>
+{% endblock %}

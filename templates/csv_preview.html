@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _('CSV import') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('csvi.upload', kind=kind) }}">← {{ _('Choose another file') }}</a></p>
+<h1>{{ _('Check result') }}: {{ _(title) }}</h1>
+{% if errs %}<div class="card" style="border-left:6px solid var(--red)"><b>{{ _('The file cannot be used:') }}</b><ul>{% for e in errs %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% else %}
+<div class="card"><b>{{ good }}</b> {{ _('rows are correct') }} · <b>{{ bad }}</b> {{ _('rows have errors') }}</div>
+{% if bad == 0 and good > 0 %}
+<form method="post">{{ csrf_input }}<input type="hidden" name="stage" value="commit">
+  <input type="hidden" name="filename" value="{{ filename }}"><textarea name="csv_text" hidden>{{ csv_text }}</textarea>
+  <button class="btn orange" type="submit">✔ {{ _('Import') }} {{ good }} {{ _('rows') }}</button></form>
+{% elif bad %}<p class="muted">{{ _('Fix the rows marked in red in your file and upload it again. Nothing has been saved.') }}</p>{% endif %}
+<table class="tbl" style="width:100%;margin-top:10px"><tr><th>{{ _('Row') }}</th><th>{{ _('Record') }}</th><th>{{ _('Result') }}</th></tr>
+{% for line, t, msg in report %}<tr {% if msg %}style="background:rgba(200,40,40,.1)"{% endif %}><td>{{ line }}</td><td>{{ t }}</td><td>{{ msg or '✔ OK' }}</td></tr>{% endfor %}</table>
+{% endif %}
+{% endblock %}

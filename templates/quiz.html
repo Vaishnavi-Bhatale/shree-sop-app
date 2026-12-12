@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Understanding Quiz') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('rev_view', rev_id=rev['id']) }}">← {{ sop['sop_no'] }}</a></p>
+<h1>📝 {{ _('Understanding Quiz') }}</h1>
+<p class="muted">{{ rev['title'] }} · {{ _('Pass mark') }}: {{ pass_pct }}%</p>
+{% if result and not result.passed %}
+<div class="card bad"><b>{{ _('Not passed') }}: {{ result.score }}/{{ result.total }}.</b> {{ _('Please read the SOP again and try once more.') }}</div>
+{% endif %}
+<form method="post">
+  {{ csrf_input }}
+  {% for q in questions %}
+  <div class="card">
+    <b>{{ loop.index }}. {{ q['question'] }}</b>
+    {% for key in ('opt_a','opt_b','opt_c','opt_d') %}{% if q[key] %}
+    <label class="inline"><input type="radio" name="q{{ q['id'] }}" value="{{ loop.index0 }}" required> {{ q[key] }}</label>
+    {% endif %}{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="actions"><button class="btn orange block">{{ _('Submit answers') }}</button></div>
+</form>
+{% endblock %}

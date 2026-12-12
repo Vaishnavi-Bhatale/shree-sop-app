@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}ISO 9001{% endblock %}
+{% block content %}
+<h1>📑 ISO 9001 {{ _('clause map') }}</h1>
+<p class="muted small">{{ _('Each SOP can be tagged with the ISO 9001 clauses it supports. Open a SOP to tag it. This page shows what evidence you have for every clause.') }}</p>
+<div class="card"><b>{{ covered }}/{{ total }}</b> {{ _('detailed clauses have at least one SOP tagged.') }}
+  <div class="actions"><a class="btn ghost small" href="{{ url_for('iso.index', edition='all') }}">{{ _('All') }}</a><a class="btn ghost small" href="{{ url_for('iso.index', edition='2015') }}">ISO 9001:2015</a><a class="btn ghost small" href="{{ url_for('iso.index', edition='2026') }}">ISO 9001:2026</a><a class="btn ghost small" href="{{ url_for('iso.export') }}">⬇ Excel</a></div></div>
+{% for c in clauses %}
+{% set t = tags.get(c['id'], []) %}
+<div class="card" style="{{ 'background:var(--steel,transparent);' if '.' not in c['code'] }}">
+  <div><b class="mono">{{ c['code'] }}</b> {{ c['title'] }}
+    {% if c['edition'] == '2026' %}<span class="chip Approved">2026</span>{% elif c['edition'] == '2015' %}<span class="chip Draft">2015</span>{% endif %}
+    {% if t %}<span class="chip Active">{{ t|length }} SOP</span>{% elif '.' in c['code'] %}<span class="chip Draft">{{ _('no SOP') }}</span>{% endif %}</div>
+  {% if c['note_2026'] %}<div class="small muted">{{ c['note_2026'] }}{% if c['verify'] %} <i>({{ _('verify in your copy of the standard') }})</i>{% endif %}</div>{% endif %}
+  {% for r in t %}<div class="small"><a href="{{ url_for('rev_view', rev_id=r['rev_id']) }}">{{ r['sop_no'] }} · {{ r['title'] }}</a> <span class="muted">({{ _(r['status']) }})</span></div>{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

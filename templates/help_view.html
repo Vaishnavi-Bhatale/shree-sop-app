@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_qa.html" import chip with context %}
+{% from "_comments.html" import discussion with context %}
+{% block title %}{{ h['thread_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('dsc.index') }}">← {{ _('Help board') }}</a></p>
+<h1>{{ h['thread_no'] }} {{ chip(h['status']) }}</h1>
+<div class="card">
+  <h2 style="margin-top:0">{{ h['title'] }}</h2>
+  <div>{{ h['body']|string|para }}</div>
+  {% if h['attachment_stored_name'] %}<p><a href="{{ url_for('dsc.file', hid=h['id']) }}">📎 {{ h['attachment_name'] }}</a></p>{% endif %}
+  <div class="small muted">{{ h['poster'] }} · {{ h['created_at']|fdt }}{% if h['dname'] %} · {{ dname(h, 'd') }}{% endif %}{% if h['sop_no'] %} · {{ h['sop_no'] }}{% endif %}{% if h['is_public'] %} · {{ _('Shared with all') }}{% endif %}</div>
+</div>
+{% if h['status'] == 'Solved' %}
+<div class="card" style="border-left:6px solid var(--green,#2a9d5c)"><b>✔ {{ _('Solution') }}</b><div>{{ h['solution']|string|para }}</div>
+  <div class="small muted">{{ h['solver'] }} · {{ h['solved_at']|fdt }}</div>
+  {% if can_close %}<form method="post" action="{{ url_for('dsc.reopen', hid=h['id']) }}">{{ csrf_input }}<button class="btn ghost small">{{ _('Reopen') }}</button></form>{% endif %}</div>
+{% elif can_close %}
+<div class="card"><form method="post" action="{{ url_for('dsc.solve', hid=h['id']) }}">{{ csrf_input }}
+  <label>{{ _('Solution / answer') }}</label><textarea name="solution" rows="2" maxlength="2000" required></textarea>
+  <button class="btn small" type="submit">✔ {{ _('Mark as Solved') }}</button></form></div>
+{% endif %}
+{{ discussion('help', h['id']) }}
+{% endblock %}

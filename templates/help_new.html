@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Ask for help') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('dsc.index') }}">← {{ _('Help board') }}</a></p>
+<h1>{{ _('Ask for help') }}</h1>
+<div class="card"><form method="post" enctype="multipart/form-data">{{ csrf_input }}
+  <label>{{ _('Short title') }} *</label><input name="title" maxlength="150" required value="{{ form.get('title','') }}">
+  <label>{{ _('Describe the problem or question') }} *</label><textarea name="body" rows="5" maxlength="4000" required>{{ form.get('body','') }}</textarea>
+  {% if not current_user['department_id'] %}<label>{{ _('Department') }} *</label>
+  <select name="department_id" required><option value="">-</option>{% for d in depts %}<option value="{{ d['id'] }}">{{ dname(d) }}</option>{% endfor %}</select>{% endif %}
+  <label>{{ _('Related SOP (optional)') }}</label>
+  <select name="sop_id"><option value="">-</option>{% for s in sops %}<option value="{{ s['id'] }}" {{ 'selected' if form.get('sop_id') == s['id']|string }}>{{ s['sop_no'] }} {{ s['title'] }}</option>{% endfor %}</select>
+  <label>{{ _('Photo or document (optional)') }}</label><input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+  <label style="display:block;margin:10px 0"><input type="checkbox" name="is_public" value="1" {{ 'checked' if form.get('is_public') }}> {{ _('Share with all departments') }}</label>
+  <button class="btn orange" type="submit">{{ _('Post') }}</button>
+</form></div>
+{% endblock %}

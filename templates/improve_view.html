@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_qa.html" import chip, history with context %}
+{% block title %}{{ s['sug_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('imp.index') }}">← {{ _('Improve') }}</a></p>
+<h1>{{ s['sug_no'] }} {{ chip(s['status']) }}</h1>
+<div class="card">
+  <b>{{ _('Existing problem') }}</b><p>{{ s['existing_problem']|para }}</p>
+  {% if s['current_process'] %}<b>{{ _('How is it done today?') }}</b><p>{{ s['current_process']|para }}</p>{% endif %}
+  <b>{{ _('Your suggestion') }}</b><p>{{ s['suggested_improvement']|para }}</p>
+  {% if s['expected_benefit'] %}<b>{{ _('Expected benefit') }}</b><p>{{ s['expected_benefit'] }}</p>{% endif %}
+  {% if s['estimated_saving'] %}<b>{{ _('Estimated saving') }}</b><p>{{ s['estimated_saving'] }}</p>{% endif %}
+  {% if s['attachment_stored_name'] %}<p><a href="{{ url_for('imp.file', sid=s['id']) }}">📎 {{ s['attachment_name'] }}</a></p>{% endif %}
+  <div class="small muted">{{ s['submitter'] }} · {{ dname(s, 'd') if s['dname'] else '-' }}{% if s['sop_no'] %} · <a href="{{ url_for('imp.index', sop=s['sop_id']) }}">{{ s['sop_no'] }}</a>{% endif %} · {{ s['created_at']|fdt }}</div></div>
+{% if s['review_note'] %}<div class="card"><b>{{ _('Reviewer note') }}</b><p>{{ s['review_note'] }}</p></div>{% endif %}
+{% if s['implemented_note'] %}<div class="card">✔ {{ s['implemented_note'] }}</div>{% endif %}
+{% if can_review %}<div class="card"><form method="post" action="{{ url_for('imp.review', sid=s['id']) }}">{{ csrf_input }}
+  <label for="n">{{ _('Note (compulsory to reject or ask for changes)') }}</label><input id="n" name="note">
+  <div class="actions"><button class="btn small orange" name="decision" value="Approved">{{ _('Approve') }}</button>
+  <button class="btn small ghost" name="decision" value="Modification Requested">{{ _('Ask for changes') }}</button>
+  <button class="btn small ghost" name="decision" value="Rejected">{{ _('Reject') }}</button></div></form></div>{% endif %}
+{% if can_implement %}<div class="card"><form method="post" action="{{ url_for('imp.implement', sid=s['id']) }}">{{ csrf_input }}
+  <label for="im">{{ _('What was changed? (for example new SOP revision)') }}</label><textarea id="im" name="note" required></textarea>
+  <div class="actions"><button class="btn small orange">{{ _('Mark as implemented') }}</button></div></form></div>{% endif %}
+{% if can_resubmit %}<div class="card"><form method="post" action="{{ url_for('imp.resubmit', sid=s['id']) }}">{{ csrf_input }}
+  <b>{{ _('Update and re-submit') }}</b>
+  <label for="p">{{ _('Existing problem') }}</label><textarea id="p" name="existing_problem" required>{{ s['existing_problem'] }}</textarea>
+  <label for="i">{{ _('Your suggestion') }}</label><textarea id="i" name="suggested_improvement" required>{{ s['suggested_improvement'] }}</textarea>
+  <label for="b">{{ _('Expected benefit') }}</label><input id="b" name="expected_benefit" value="{{ s['expected_benefit'] or '' }}">
+  <label for="e">{{ _('Estimated saving') }}</label><input id="e" name="estimated_saving" value="{{ s['estimated_saving'] or '' }}">
+  <div class="actions"><button class="btn small orange">{{ _('Re-submit') }}</button></div></form></div>{% endif %}
+{{ history(evs) }}
+{{ discussion('suggestion', s['id']) }}
+{% endblock %}

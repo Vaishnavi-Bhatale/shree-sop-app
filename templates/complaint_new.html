@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Log a complaint') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('cpl.index') }}">← {{ _('Complaints') }}</a></p>
+<h1>{{ _('Log a complaint') }}</h1>
+<div class="card"><form method="post" enctype="multipart/form-data">{{ csrf_input }}
+  <label class="req" for="cn">{{ _('Customer name') }}</label><input id="cn" name="customer_name" required>
+  <label for="ct">{{ _('Contact (phone / email)') }}</label><input id="ct" name="contact">
+  <label for="pr">{{ _('Product') }}</label><input id="pr" name="product">
+  <label for="rf">{{ _('Invoice / batch / serial no.') }}</label><input id="rf" name="reference_no">
+  <label class="req" for="rd">{{ _('Date received') }}</label><input type="date" id="rd" name="received_date" value="{{ today }}" max="{{ today }}" required>
+  <label class="req" for="ds">{{ _('Complaint') }}</label><textarea id="ds" name="description" required></textarea>
+  <label for="sv">{{ _('Severity') }}</label><select id="sv" name="severity"><option>Minor</option><option>Major</option><option>Critical</option></select>
+  <label class="req" for="d">{{ _('Responsible department') }}</label>
+  <select id="d" name="department_id">{% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if d['id']==current_user['department_id'] }}>{{ dname(d) }}</option>{% endfor %}</select>
+  <label for="a">{{ _('Photo or document (optional)') }}</label><input type="file" id="a" name="attachment">
+  <div class="actions"><button class="btn orange">{{ _('Log complaint') }}</button></div></form></div>
+{% endblock %}

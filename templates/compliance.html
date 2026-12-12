@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip, bar with context %}
+{% block title %}{{ _('Compliance') }}{% endblock %}
+{% block content %}
+<h1>📊 {{ _('SOP Compliance') }}</h1>
+<form method="get" class="filters" style="grid-template-columns:1fr 1fr auto auto">
+  <select name="days" aria-label="{{ _('Period') }}">{% for n in (7,30,90) %}<option value="{{ n }}" {{ 'selected' if days == n }}>{{ _('Last') }} {{ n }} {{ _('days') }}</option>{% endfor %}</select>
+  {% if not scoped %}<select name="dept" aria-label="{{ _('Department') }}"><option value="">{{ _('All departments') }}</option>{% for x in depts %}<option value="{{ x['id'] }}" {{ 'selected' if dept_id == x['id'] }}>{{ dname(x) }}</option>{% endfor %}</select>{% else %}<span></span>{% endif %}
+  <button class="btn">{{ _('Filter') }}</button><a class="btn ghost" href="{{ url_for('cmp.export') }}">⬇ Excel</a>
+</form>
+
+{% set pct = d.overall['pct'] %}
+<div class="grid">
+  <div class="stat {{ 'green' if pct is not none and pct >= 80 else 'orange' }}"><div class="n">{{ (pct|round|int ~ '%') if pct is not none else '–' }}</div><div class="l">{{ _('SOP compliance') }} ({{ d.overall['n'] }} {{ _('checklists') }})</div></div>
+  <div class="stat amber"><div class="n">{{ d.awaiting|length }}</div><div class="l">{{ _('Waiting for verification') }}</div></div>
+  <div class="stat orange"><div class="n">{{ d.missed_steps + d.missed_open }}</div><div class="l">{{ _('Missed activities') }}</div></div>
+  <a class="stat" href="{{ url_for('cmp.deviations') }}"><div class="n">{{ d.open_dev }}</div><div class="l">{{ _('Open deviations') }}</div></a>
+</div>
+<div class="grid" style="margin-top:12px">
+  <div class="stat blue"><div class="n">{{ d.pending_open|length }}</div><div class="l">{{ _('Pending checklists') }}</div></div>
+  <a class="stat blue" href="{{ url_for('aud.index') }}"><div class="n">{{ d.pend_audits }}</div><div class="l">{{ _('Pending audits') }}</div></a>
+  <div class="stat blue"><div class="n">{% if d.ack['total'] %}{{ ((d.ack['done'] or 0) * 100 / d.ack['total'])|round|int }}%{% else %}–{% endif %}</div><div class="l">{{ _('SOP training completion') }}</div></div>
+  <div class="stat"><div class="n">–</div><div class="l">{{ _('Overdue corrective actions') }} <span class="small">({{ _('Phase') }} 3)</span></div></div>
+</div>
+
+<h2>{{ _('Last 14 days') }}</h2>
+<div class="card"><div style="display:flex;align-items:flex-end;gap:4px;height:110px" role="img" aria-label="{{ _('Daily compliance trend') }}">
+  {% for t in d.trend %}<div title="{{ t['d'] }}: {{ t['pct']|round|int }}%" style="flex:1;min-width:6px;height:{{ t['pct']|round|int }}%;background:{{ 'var(--ok)' if t['pct'] >= 80 else ('var(--warn)' if t['pct'] >= 50 else 'var(--bad)') }};border-radius:4px 4px 0 0"></div>{% else %}<span class="muted">{{ _('No data yet.') }}</span>{% endfor %}
+</div></div>
+
+<h2>{{ _('Department-wise compliance') }}</h2>
+<div class="card">{% for x in d.by_dept %}<div class="barrow"><div class="top"><span>{{ dname(x) }} <span class="muted small">({{ x['n'] }})</span></span><b>{{ (x['pct']|round|int ~ '%') if x['pct'] is not none else '–' }}</b></div>{{ bar(x['pct']|round|int if x['pct'] is not none else 0) }}</div>{% endfor %}</div>
+
+<h2>{{ _('Employee-wise compliance') }}</h2>
+<div class="tablewrap"><table><tr><th>{{ _('Employee') }}</th><th>{{ _('Checklists') }}</th><th style="min-width:120px">%</th></tr>
+{% for e in d.by_emp %}<tr><td>{{ e['full_name'] }}<div class="small muted mono">{{ e['emp_code'] }}</div></td><td>{{ e['n'] }}</td><td><b>{{ e['pct']|round|int }}%</b>{{ bar(e['pct']|round|int) }}</td></tr>{% else %}<tr><td colspan="3" class="muted">{{ _('No data yet.') }}</td></tr>{% endfor %}</table></div>
+
+{% if d.repeated %}<h2>🔁 {{ _('Repeated process deviations') }}</h2>
+<div class="tablewrap"><table><tr><th>SOP</th><th>{{ _('Step') }}</th><th>{{ _('Times') }}</th></tr>
+{% for r in d.repeated %}<tr><td>{{ r['sop_no'] }}<div class="small muted">{{ r['title'] }}</div></td><td>{{ r['step_no'] }}. {{ r['instruction'] }}</td><td><b>{{ r['n'] }}</b></td></tr>{% endfor %}</table></div>{% endif %}
+
+{% if d.pending_open %}<h2>{{ _('Pending checklists') }}</h2><div class="list">{% for r in d.pending_open %}<a class="item" href="{{ url_for('chk.run_view', run_id=r['id']) }}"><div class="t">{{ r['sop_no'] }} · {{ r['person'] }}</div><div class="meta">{{ r['run_date']|fdate }} · {{ r['title'] }}</div></a>{% endfor %}</div>{% endif %}
+{% if d.awaiting %}<h2>{{ _('Waiting for verification') }}</h2><div class="list">{% for r in d.awaiting %}<a class="item" href="{{ url_for('chk.run_view', run_id=r['id']) }}"><div class="t">{{ r['sop_no'] }} · {{ r['person'] }}</div><div class="meta">{{ r['run_date']|fdate }}</div></a>{% endfor %}</div>{% endif %}
+{% endblock %}

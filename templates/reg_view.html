@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_qa.html" import chip, history with context %}
+{% block title %}{{ r['rec_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('reg.index', reg=reg) }}">← {{ _(cfg['title']) }}</a></p>
+<h1>{{ r['rec_no'] }} {{ chip(r['status']) }} {% if overdue %}{{ chip('Overdue') }}{% endif %}</h1>
+<div class="card">
+{% for f, v in shown if v != '' %}<div style="margin-bottom:8px"><div class="small muted">{{ _(f['label']) }}</div>
+  <div>{% if f['type'] == 'date' %}{{ v|fdate }}{% elif f['type'] == 'select' %}{{ _(v) }}{% else %}{{ v|string|para }}{% endif %}</div></div>{% endfor %}
+{% if r['attachment_stored_name'] %}<p><a href="{{ url_for('reg.file', reg=reg, rid=r['id']) }}">📎 {{ r['attachment_name'] }}</a></p>{% endif %}
+<div class="small muted">{{ r['created_at']|fdt }} · ISO 9001 {{ cfg['clause'] }}</div>
+{% if can_edit %}<div class="actions"><a class="btn small" href="{{ url_for('reg.edit', reg=reg, rid=r['id']) }}">✎ {{ _('Edit') }}</a></div>{% endif %}</div>
+{{ history(evs) }}
+{{ discussion('reg:' ~ reg, r['id']) }}
+{% endblock %}

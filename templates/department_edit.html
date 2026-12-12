@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Edit department') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('departments') }}">← {{ _('Departments') }}</a></p>
+<h1>{{ _('Edit department') }}</h1>
+<div class="card">
+  <form method="post">{{ csrf_input }}
+    <label for="name" class="req">{{ _('Name (English)') }}</label><input type="text" id="name" name="name" value="{{ d['name'] }}" required>
+    <label for="name_mr">{{ _('Name (Marathi)') }}</label><input type="text" id="name_mr" name="name_mr" value="{{ d['name_mr'] or '' }}">
+    <label for="code" class="req">{{ _('Short code') }}</label><input type="text" id="code" name="code" value="{{ d['code'] }}" maxlength="6" {{ 'readonly' if n_sops }}>
+    {% if n_sops %}<div class="help">{{ _('The code cannot be changed because SOPs already use it.') }}</div>{% endif %}
+    <label class="inline"><input type="checkbox" name="is_active" value="1" {{ 'checked' if d['is_active'] }}> {{ _('Active') }}</label>
+    <div class="actions"><button class="btn orange">{{ _('Save') }}</button></div>
+  </form>
+</div>
+{% endblock %}

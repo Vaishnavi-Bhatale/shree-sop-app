@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}KPI{% endblock %}
+{% block content %}
+<h1>📈 {{ _('KPI Dashboard') }}</h1>
+<div class="actions">{% for d in (30, 90, 180, 365) %}<a class="btn {{ '' if d == k['days'] else 'ghost' }} small" href="{{ url_for('kpi.dashboard', days=d) }}">{{ d }} {{ _('days') }}</a>{% endfor %}
+  {% if can('export') %}<a class="btn ghost small" href="{{ url_for('kpi.export', days=k['days']) }}">⬇ Excel</a>{% endif %}</div>
+<p class="small muted">{{ _('Figures are counted live from the records, from') }} {{ k['since']|fdate }}. {{ _('Green = on target, red = needs attention.') }}</p>
+{% for grp, tiles in groups.items() %}
+<h2>{{ _(grp) }}</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">
+{% for label, val, unit, good in tiles %}
+<div class="card" style="margin:0;border-left:6px solid {{ 'var(--green)' if good is sameas true else ('var(--red)' if good is sameas false else 'var(--grey)') }}">
+  <div class="small muted">{{ _(label) }}</div><div style="font-size:1.6rem;font-weight:800">{{ val }}{{ unit }}</div></div>
+{% endfor %}</div>{% endfor %}
+{% endblock %}

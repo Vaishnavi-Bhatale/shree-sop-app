@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip with context %}
+{% block title %}{{ _('Audits') }}{% endblock %}
+{% block content %}
+<h1>🔍 {{ _('SOP Audits') }}</h1>
+{% if can_plan %}<div class="actions"><a class="btn orange" href="{{ url_for('aud.new') }}">＋ {{ _('Plan an audit') }}</a></div>{% endif %}
+<div class="list">{% for a in rows %}
+<a class="item" href="{{ url_for('aud.run', audit_id=a['id']) }}"><div class="t">{{ dname(a, 'd') }}{% if a['sop_no'] %} · {{ a['sop_no'] }}{% endif %}</div>
+  <div class="meta">{{ a['audit_date']|fdate }} · {{ _('Auditor') }}: {{ a['auditor'] }}</div>
+  <div style="margin-top:6px">{{ chip(a['status']) }}{% if a['status'] == 'Planned' and a['audit_date'] < today %} <span class="chip Obsolete">{{ _('Overdue') }}</span>{% endif %}{% if a['score_percent'] is not none %} <b>{{ a['score_percent']|round|int }}%</b>{% endif %}</div></a>
+{% else %}<div class="card muted">{{ _('No audits yet.') }}</div>{% endfor %}</div>
+{% endblock %}

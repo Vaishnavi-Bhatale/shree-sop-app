@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Users imported') }}{% endblock %}
+{% block content %}
+<h1>✔ {{ created|length }} {{ _('users created') }}</h1>
+<div class="card" style="border-left:6px solid var(--orange)"><b>{{ _('Save or print this list now. The passwords are shown only once.') }}</b>
+ <p class="small muted">{{ _('Each person must change the password at first login.') }}</p></div>
+<table class="tbl" style="width:100%"><tr><th>{{ _('Login ID') }}</th><th>{{ _('Name') }}</th><th>{{ _('One-time password') }}</th></tr>
+{% for code, name, pw in created %}<tr><td class="mono">{{ code }}</td><td>{{ name }}</td><td class="mono"><b>{{ pw }}</b></td></tr>{% endfor %}</table>
+<p class="noprint"><button class="btn" onclick="window.print()">🖨 {{ _('Print') }}</button>
+<a class="btn ghost" href="{{ url_for('users') }}">{{ _('Go to Users') }}</a></p>
+{% endblock %}

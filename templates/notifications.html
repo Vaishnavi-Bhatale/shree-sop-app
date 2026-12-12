@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Notifications') }}{% endblock %}
+{% block content %}
+<h1>🔔 {{ _('Notifications') }}</h1>
+{% if rows %}<form method="post">{{ csrf_input }}<button class="btn ghost small">{{ _('Mark all as read') }}</button></form><br>{% endif %}
+<div class="list">
+  {% for n in rows %}
+  <a class="item" href="{{ url_for('notification_go', nid=n['id']) }}" {% if not n['is_read'] %}style="border-left:6px solid var(--orange)"{% endif %}>
+    <div class="t">{{ n['title'] }}</div><div class="meta">{{ n['created_at']|fdt }}</div>
+  </a>
+  {% else %}<div class="card">{{ _('No notifications yet.') }}</div>{% endfor %}
+</div>
+{% endblock %}

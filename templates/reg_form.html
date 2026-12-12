@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _(cfg['title']) }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('reg.index', reg=reg) }}">← {{ _(cfg['title']) }}</a></p>
+<h1>{{ cfg['icon'] }} {{ _('Edit record') if rec else _('Add record') }}{% if rec %} {{ rec['rec_no'] }}{% endif %}</h1>
+<div class="card"><form method="post" enctype="multipart/form-data">{{ csrf_input }}
+{% for f in cfg['fields'] if f['type'] != 'computed' %}
+  <label for="f_{{ f['key'] }}" class="{{ 'req' if f['req'] }}">{{ _(f['label']) }}</label>
+  {% set v = data.get(f['key'], '') %}
+  {% if f['type'] == 'area' %}<textarea id="f_{{ f['key'] }}" name="{{ f['key'] }}" {{ 'required' if f['req'] }}>{{ v }}</textarea>
+  {% elif f['type'] == 'date' %}<input type="date" id="f_{{ f['key'] }}" name="{{ f['key'] }}" value="{{ v }}" {{ 'required' if f['req'] }}>
+  {% elif f['type'] == 'num' %}<input type="number" step="1" id="f_{{ f['key'] }}" name="{{ f['key'] }}" value="{{ v }}" {{ 'required' if f['req'] }}>
+  {% elif f['type'] == 'select' %}<select id="f_{{ f['key'] }}" name="{{ f['key'] }}" {{ 'required' if f['req'] }}><option value="">-</option>{% for o in f['opts'] %}<option value="{{ o }}" {{ 'selected' if v == o }}>{{ _(o) }}</option>{% endfor %}</select>
+  {% elif f['type'] == 'user' %}<select id="f_{{ f['key'] }}" name="{{ f['key'] }}" {{ 'required' if f['req'] }}><option value="">-</option>{% for u in users %}<option value="{{ u['id'] }}" {{ 'selected' if v|string == u['id']|string }}>{{ u['full_name'] }} ({{ u['emp_code'] }})</option>{% endfor %}</select>
+  {% elif f['type'] == 'dept' %}<select id="f_{{ f['key'] }}" name="{{ f['key'] }}" {{ 'required' if f['req'] }}><option value="">-</option>{% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if v|string == d['id']|string or (not v and d['id']==current_user['department_id']) }}>{{ dname(d) }}</option>{% endfor %}</select>
+  {% else %}<input id="f_{{ f['key'] }}" name="{{ f['key'] }}" value="{{ v }}" {{ 'required' if f['req'] }}>{% endif %}
+{% endfor %}
+  <label for="st">{{ _('Status') }}</label>
+  <select id="st" name="status">{% for s in cfg['statuses'] %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ _(s) }}</option>{% endfor %}</select>
+  <label for="at">{{ _('Attachment (certificate, photo, document - optional)') }}</label><input type="file" id="at" name="attachment">
+  <div class="actions"><button class="btn orange">{{ _('Save') }}</button></div></form></div>
+{% endblock %}

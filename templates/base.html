@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ 'mr' if lang == 'mr' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16283f">
+<title>{% block title %}{{ _('SHREE SOP') }}{% endblock %} | SHREE SOP</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block shell %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}">SHREE SOP<small>{{ _('Standardize Every Process. Improve Every Day.') }}</small></a>
+  <a class="icon" href="{{ url_for('notifications') }}" aria-label="{{ _('Notifications') }}">🔔{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}</a>
+  <a class="langbtn" href="{{ url_for('set_lang', code='en' if lang == 'mr' else 'mr') }}">{{ 'English' if lang == 'mr' else 'मराठी' }}</a>
+</header>
+{% set ep = request.endpoint %}
+<nav class="nav">
+  <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep == 'dashboard' }}"><b>🏠</b>{{ _('Home') }}</a>
+  <a href="{{ url_for('library') }}" class="{{ 'on' if ep in ('library','rev_view','rev_edit','sop_new','sop_assign') }}"><b>📘</b>{{ _('SOP Library') }}</a>
+  <a href="{{ url_for('my_sops') }}" class="{{ 'on' if ep in ('my_sops','rev_quiz') }}"><b>✅</b>{{ _('My SOPs') }}</a>
+  <a href="{{ url_for('chk.index') }}" class="{{ 'on' if ep and ep.startswith('chk.') }}"><b>📋</b>{{ _('Checklists') }}</a>
+  <a href="{{ url_for('cmp.deviations') }}" class="{{ 'on' if ep in ('cmp.deviations','cmp.deviation_new') }}"><b>⚠</b>{{ _('Deviations') }}</a>
+  <a href="{{ url_for('dsc.index') }}" class="{{ 'on' if ep and ep.startswith('dsc.') }}"><b>🙋</b>{{ _('Help board') }}</a>
+  <a href="{{ url_for('imp.index') }}" class="{{ 'on' if ep and ep.startswith('imp.') }}"><b>💡</b>{{ _('Improve') }}</a>
+    <a href="{{ url_for('qa.capa_list') }}" class="{{ 'on' if ep and ep.startswith('qa.capa') }}"><b>🛠</b>CAPA</a>
+  <a href="{{ url_for('reg.hub') }}" class="{{ 'on' if ep and ep.startswith('reg.') }}"><b>🏭</b>{{ _('Quality System') }}</a>
+  {% if can('view_training') %}<span class="sep">{{ _('Monitoring') }}</span>
+  <a href="{{ url_for('kpi.dashboard') }}" class="{{ 'on' if ep and ep.startswith('kpi.') }}"><b>📈</b>{{ _('KPI Dashboard') }}</a>
+  <a href="{{ url_for('cmp.dashboard') }}" class="{{ 'on' if ep == 'cmp.dashboard' }}"><b>📊</b>{{ _('Compliance') }}</a>
+  <a href="{{ url_for('training') }}" class="{{ 'on' if ep in ('training','training_user') }}"><b>🎓</b>{{ _('Training Records') }}</a>
+  <a href="{{ url_for('aud.index') }}" class="{{ 'on' if ep and ep.startswith('aud.') }}"><b>🔍</b>{{ _('Audits') }}</a>
+  {% if can('raise_ncr') %}<a href="{{ url_for('qa.ncr_list') }}" class="{{ 'on' if ep and ep.startswith('qa.ncr') }}"><b>🚩</b>NCR</a>{% endif %}
+  {% if can('log_complaint') %}<a href="{{ url_for('cpl.index') }}" class="{{ 'on' if ep and ep.startswith('cpl.') }}"><b>📣</b>{{ _('Complaints') }}</a>{% endif %}
+  <a href="{{ url_for('iso.index') }}" class="{{ 'on' if ep == 'iso.index' }}"><b>📑</b>ISO 9001</a>{% endif %}
+  {% if can('manage_users') or can('view_audit_log') %}<span class="sep">{{ _('Administration') }}</span>{% endif %}
+  {% if can('manage_users') %}<a href="{{ url_for('users') }}" class="{{ 'on' if ep in ('users','user_new','user_edit') }}"><b>👥</b>{{ _('Users') }}</a>
+  <a href="{{ url_for('departments') }}" class="{{ 'on' if ep in ('departments','department_edit') }}"><b>🏭</b>{{ _('Departments') }}</a>{% endif %}
+  {% if can('view_audit_log') %}<a href="{{ url_for('audit_log') }}" class="{{ 'on' if ep == 'audit_log' }}"><b>🧾</b>{{ _('Audit Trail') }}</a>{% endif %}
+  <a href="{{ url_for('change_password') }}"><b>🔑</b>{{ _('Password') }}</a>
+</nav>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{% if m.__class__.__name__ == 'Markup' %}{{ m }}{% else %}{{ _(m) }}{% endif %}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <form method="post" action="{{ url_for('logout') }}" class="noprint center" style="margin:30px 0 10px">{{ csrf_input }}
+    <span class="muted small">{{ current_user['full_name'] }} · {{ _(current_user['role']) }} · v{{ app_version }}</span><br>
+    <button class="btn ghost small" style="margin-top:8px">{{ _('Log out') }}</button>
+  </form>
+</main>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_qa.html" import chip, history with context %}
+{% block title %}{{ c['capa_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('qa.capa_list') }}">← CAPA</a></p>
+<h1>{{ c['capa_no'] }} {{ chip(c['status']) }} {% if overdue %}{{ chip('Overdue') }}{% endif %}</h1>
+<div class="card"><p>{{ c['problem']|para }}</p>
+  <div class="small muted">{{ _(c['capa_type']) }} · {{ dname(c, 'd') if c['dname'] else '-' }} · {{ _('Responsible') }}: <b>{{ c['responsible'] }}</b> · {{ _('Target') }} {{ c['target_date']|fdate }}{% if c['cycle'] > 1 %} · {{ _('Cycle') }} {{ c['cycle'] }}{% endif %}</div>
+  {% if c['ncr_id'] %}<div class="small">↳ <a href="{{ url_for('qa.ncr_view', ncr_id=c['ncr_id']) }}">{{ c['ncr_no'] }}</a></div>{% endif %}</div>
+
+{% if can_work %}
+<div class="card"><form method="post" action="{{ url_for('qa.capa_plan', capa_id=c['id']) }}">{{ csrf_input }}
+  <label for="rc">{{ _('Root cause (why did it happen?)') }}</label><textarea id="rc" name="root_cause">{{ c['root_cause'] or '' }}</textarea>
+  <label for="ia">{{ _('Immediate action') }}</label><textarea id="ia" name="immediate_action">{{ c['immediate_action'] or '' }}</textarea>
+  <label for="ap">{{ _('Action plan (permanent fix / prevention)') }}</label><textarea id="ap" name="action_plan">{{ c['action_plan'] or '' }}</textarea>
+  <div class="actions"><button class="btn small">{{ _('Save') }}</button></div></form></div>
+{% else %}
+<div class="card"><b>{{ _('Root cause') }}</b><p>{{ (c['root_cause'] or '-')|para }}</p><b>{{ _('Immediate action') }}</b><p>{{ (c['immediate_action'] or '-')|para }}</p>
+  <b>{{ _('Action plan') }}</b><p>{{ (c['action_plan'] or '-')|para }}</p></div>{% endif %}
+{% if c['verify_note'] and c['status'] == 'In Progress' %}<div class="flash error">{{ _('Returned') }}: {{ c['verify_note'] }}</div>{% endif %}
+{% if c['completion_note'] %}<div class="card"><b>{{ _('Completion note') }}</b><p>{{ c['completion_note']|para }}</p></div>{% endif %}
+{% if can_submit %}<div class="card"><form method="post" action="{{ url_for('qa.capa_submit', capa_id=c['id']) }}">{{ csrf_input }}
+  <b>{{ _('Work done? Send for verification') }}</b>
+  <label for="cn">{{ _('What was done') }}</label><textarea id="cn" name="completion_note" required></textarea>
+  <div class="actions"><button class="btn small orange">{{ _('Send for verification') }}</button></div></form></div>{% endif %}
+{% if can_verify %}<div class="card"><form method="post" action="{{ url_for('qa.capa_verify', capa_id=c['id']) }}">{{ csrf_input }}
+  <b>{{ _('Verification') }}</b>
+  <label for="vn">{{ _('Note (compulsory if returned)') }}</label><input id="vn" name="note">
+  <label for="dy">{{ _('Check effectiveness after (days)') }}</label><input type="number" id="dy" name="days" value="{{ default_days }}" min="1" max="365">
+  <div class="actions"><button class="btn small orange" name="decision" value="Approved">{{ _('Approve') }}</button>
+  <button class="btn small ghost" name="decision" value="Rejected">{{ _('Return') }}</button></div></form></div>{% endif %}
+{% if c['verified_at'] %}<div class="small muted">{{ _('Verified by') }} {{ c['verifier'] }}, {{ c['verified_at']|fdt }}{% if c['effectiveness_due'] %} · {{ _('Effectiveness check due') }} {{ c['effectiveness_due']|fdate }}{% endif %}</div>{% endif %}
+{% if can_eff %}<div class="card"><form method="post" action="{{ url_for('qa.capa_effectiveness', capa_id=c['id']) }}">{{ csrf_input }}
+  <b>{{ _('Effectiveness check') }}</b>
+  <label for="rs">{{ _('Did the problem stay away?') }}</label>
+  <select id="rs" name="result"><option>Effective</option><option>Not Effective</option></select>
+  <label for="en">{{ _('What did you check?') }}</label><textarea id="en" name="note" required></textarea>
+  <label for="nt">{{ _('If not effective: new target date') }}</label><input type="date" id="nt" name="target_date" min="{{ today }}">
+  <div class="actions"><button class="btn small orange">{{ _('Save result') }}</button></div></form></div>{% endif %}
+{% if c['status'] == 'Closed' %}<div class="card">✔ {{ _('Effective') }} · {{ c['effectiveness_checker'] }} · {{ c['effectiveness_at']|fdt }}<p>{{ c['effectiveness_note'] }}</p></div>{% endif %}
+{{ history(evs) }}
+{{ discussion('capa', c['id']) }}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Quality System') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('csvi.hub') }}">⬆ {{ _('CSV import') }}</a></p>
+<h1>🏭 {{ _('Quality System (ISO 9001)') }}</h1>
+<p class="muted">{{ _('Every part of the ISO 9001 system in one place. Records are kept with date, person and history, ready to show an auditor.') }} <a href="{{ url_for('reg.guide') }}">{{ _('How it works') }}</a></p>
+
+<h2>{{ _('Core modules') }}</h2>
+<div class="card" style="padding:0"><table>
+<tr><th>ISO 9001</th><th>{{ _('What it asks for') }}</th><th>{{ _('Where') }}</th></tr>
+<tr><td>7.5</td><td>{{ _('Controlled procedures (SOPs)') }}</td><td><a href="{{ url_for('library') }}">{{ _('SOP Library') }}</a></td></tr>
+<tr><td>7.2 / 7.3</td><td>{{ _('Competence and awareness') }}</td><td><a href="{{ url_for('my_sops') }}">{{ _('My SOPs') }}</a></td></tr>
+<tr><td>8.5.1</td><td>{{ _('Control of production: daily checks') }}</td><td><a href="{{ url_for('chk.index') }}">{{ _('Checklists') }}</a></td></tr>
+<tr><td>9.1</td><td>{{ _('Monitoring and measurement') }}</td><td>{% if can('view_compliance') %}<a href="{{ url_for('kpi.dashboard') }}">{{ _('KPI Dashboard') }}</a> · <a href="{{ url_for('cmp.dashboard') }}">{{ _('Compliance') }}</a>{% else %}-{% endif %}</td></tr>
+<tr><td>9.2</td><td>{{ _('Internal audits') }}</td><td>{% if can('view_compliance') %}<a href="{{ url_for('aud.index') }}">{{ _('Audits') }}</a>{% else %}-{% endif %}</td></tr>
+<tr><td>9.1.2 / 8.2.1</td><td>{{ _('Customer feedback and complaints') }}</td><td>{% if can('log_complaint') %}<a href="{{ url_for('cpl.index') }}">{{ _('Complaints') }}</a>{% else %}-{% endif %}</td></tr>
+<tr><td>10.2</td><td>{{ _('Non-conformity and corrective action') }}</td><td><a href="{{ url_for('cmp.deviations') }}">{{ _('Deviations') }}</a>{% if can('raise_ncr') %} · <a href="{{ url_for('qa.ncr_list') }}">NCR</a>{% endif %} · <a href="{{ url_for('qa.capa_list') }}">CAPA</a></td></tr>
+<tr><td>10.3</td><td>{{ _('Continual improvement') }}</td><td><a href="{{ url_for('imp.index') }}">{{ _('Improve') }}</a></td></tr>
+<tr><td>—</td><td>{{ _('Clause coverage for auditors') }}</td><td>{% if can('view_iso') %}<a href="{{ url_for('iso.index') }}">ISO 9001</a>{% else %}-{% endif %}</td></tr>
+</table></div>
+
+{% for grp, items in groups %}
+<h2>{{ _(grp) }}</h2>
+{% for key, cfg, n, open_n, late in items %}
+<a class="card" href="{{ url_for('reg.index', reg=key) }}" style="display:block;color:inherit;text-decoration:none">
+  <b>{{ cfg['icon'] }} {{ _(cfg['title']) }}</b> <span class="muted small">ISO {{ cfg['clause'] }}</span>
+  {% if late %}<span class="chip Overdue">{{ late }} {{ _('overdue') }}</span>{% endif %}
+  <div class="small muted">{{ _(cfg['about']) }}</div>
+  <div class="small">{{ n }} {{ _('records') }} · {{ open_n }} {{ _('open') }}</div></a>
+{% endfor %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block shell %}{% if current_user %}{{ super() }}{% else %}
+<div class="loginwrap"><div class="card"><h1>{{ code }}</h1><p>{{ _(msg) }}</p><a class="btn" href="{{ url_for('login') }}">{{ _('Log in') }}</a></div></div>
+{% endif %}{% endblock %}
+{% block content %}
+<div class="card bad"><h1>{{ code }}</h1><p>{{ _(msg) }}</p>
+<div class="actions"><a class="btn" href="{{ url_for('dashboard') }}">{{ _('Home') }}</a></div></div>
+{% endblock %}

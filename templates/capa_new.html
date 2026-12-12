@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _('New CAPA') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('qa.capa_list') }}">← CAPA</a></p>
+<h1>{{ _('New CAPA') }}</h1>
+<div class="card"><form method="post">{{ csrf_input }}
+  <label class="req" for="d">{{ _('Department') }}</label>
+  <select id="d" name="department_id">{% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if d['id']==current_user['department_id'] }}>{{ dname(d) }}</option>{% endfor %}</select>
+  <label for="ty">{{ _('Type') }}</label><select id="ty" name="capa_type"><option>Corrective</option><option>Preventive</option></select>
+  <label class="req" for="p">{{ _('Problem / risk to prevent') }}</label><textarea id="p" name="problem" required></textarea>
+  <label class="req" for="rp">{{ _('Responsible person') }}</label>
+  <select id="rp" name="responsible">{% for p in people %}<option value="{{ p['id'] }}">{{ p['full_name'] }} ({{ p['emp_code'] }})</option>{% endfor %}</select>
+  <label class="req" for="td">{{ _('Target date') }}</label><input type="date" id="td" name="target_date" min="{{ today }}" required>
+  <div class="actions"><button class="btn orange">{{ _('Create CAPA') }}</button></div></form></div>
+{% endblock %}

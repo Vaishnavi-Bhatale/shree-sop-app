@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_m.html" import field with context %}
+{% set is_new = rev is none %}
+{% macro val(name) %}{% if form %}{{ form.get(name, '') }}{% elif rev %}{{ rev[name] or '' }}{% endif %}{% endmacro %}
+{% block title %}{{ _('Create new SOP') if is_new else _('Edit SOP') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('library') if is_new else url_for('rev_view', rev_id=rev['id']) }}">← {{ _('Back') }}</a></p>
+<h1>{% if is_new %}{{ _('Create new SOP') }}{% else %}{{ _('Edit SOP') }} · {{ sop['sop_no'] }} {{ _('Revision') }} {{ rev['rev_no'] }}{% endif %}</h1>
+<p class="muted small">{{ _('Write in simple language that a new worker can follow. Marathi or English both work. Fields marked * are required before you can submit for review.') }}</p>
+
+<form method="post" enctype="multipart/form-data" id="sopform">
+  {{ csrf_input }}
+
+  <div class="card">
+    {% if is_new %}
+    <label for="department_id" class="req">{{ _('Department') }}</label>
+    <select id="department_id" name="department_id" required>
+      {% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if form.get('department_id')|string == d['id']|string }}>{{ dname(d) }}</option>{% endfor %}
+    </select>
+    <div class="help">{{ _('The SOP number is generated automatically.') }}</div>
+    {% endif %}
+    <label for="title" class="req">{{ _('SOP Title') }}</label>
+    <input type="text" id="title" name="title" value="{{ val('title')|trim }}" maxlength="200" required>
+    <label for="process_name" class="req">{{ _('Process Name') }}</label>
+    <input type="text" id="process_name" name="process_name" value="{{ val('process_name')|trim }}" maxlength="200">
+    {{ field('purpose', 'Purpose', val('purpose')|trim, 3, True, 'Why does this SOP exist?') }}
+    {{ field('scope', 'Scope', val('scope')|trim, 3, True, 'Where and when does it apply?') }}
+    {{ field('responsibility', 'Responsibility', val('responsibility')|trim, 2, True, 'Who is responsible?') }}
+  </div>
+
+  {% if not is_new and rev['rev_no'] > 1 %}
+  <div class="card warn">
+    <h3 style="margin-top:0">{{ _('Revision details') }}</h3>
+    {{ field('change_summary', 'What has changed?', val('change_summary')|trim, 3, True) }}
+    {{ field('change_reason', 'Why is this change needed?', val('change_reason')|trim, 2, True) }}
+    <label class="inline"><input type="checkbox" name="requires_ack" value="1" {{ 'checked' if (form.get('requires_ack') if form else rev['requires_ack']) }}> {{ _('Important revision – employees must read and acknowledge it again') }}</label>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <label class="inline"><input type="checkbox" name="daily_checklist" value="1" {{ 'checked' if (form.get('daily_checklist') if form else (rev and rev['daily_checklist'])) }}> ✅ {{ _('Employees must complete the checklist of this SOP every day') }}</label>
+    <div class="help">{{ _('Every step below becomes a tick-box in the daily checklist. Employees get a reminder if they have not done it.') }}</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0" class="req">{{ _('Step-by-step Work Instructions') }}</h2>
+    <p class="help">{{ _('One action per step. Tick CRITICAL for steps that need supervisor verification, and PHOTO for steps that need photo proof (used by daily checklists).') }}</p>
+    <div class="builder" data-template="tpl-step">
+      <div class="rows">
+        {% for s in steps or [] %}
+        <div class="brow"><div class="head"><span>{{ _('Step') }} <span class="num"></span></span><button type="button" class="btn red small del">✖</button></div>
+          <textarea name="step_text" rows="2">{{ s['instruction'] }}</textarea>
+          <label class="inline"><input type="checkbox" name="step_critical" data-idx value="0" {{ 'checked' if s['is_critical'] }}> {{ _('CRITICAL – supervisor must verify') }}</label>
+          <label class="inline"><input type="checkbox" name="step_photo" data-idx value="0" {{ 'checked' if s['photo_required'] }}> 📷 {{ _('Photo proof required') }}</label></div>
+        {% endfor %}
+        {% if not steps %}
+        <div class="brow"><div class="head"><span>{{ _('Step') }} <span class="num"></span></span><button type="button" class="btn red small del">✖</button></div>
+          <textarea name="step_text" rows="2"></textarea>
+          <label class="inline"><input type="checkbox" name="step_critical" data-idx value="0"> {{ _('CRITICAL – supervisor must verify') }}</label>
+          <label class="inline"><input type="checkbox" name="step_photo" data-idx value="0"> 📷 {{ _('Photo proof required') }}</label></div>
+        {% endif %}
+      </div>
+      <button type="button" class="btn ghost add">＋ {{ _('Add step') }}</button>
+    </div>
+  </div>
+
+  <div class="card">
+    {{ field('tools_materials', 'Required Tools & Materials', val('tools_materials')|trim, 3, False, 'One item per line.') }}
+    {{ field('safety_precautions', 'Safety Precautions', val('safety_precautions')|trim, 3, False, 'One item per line (PPE, hazards, lock-out).') }}
+    {{ field('quality_checkpoints', 'Quality Checkpoints', val('quality_checkpoints')|trim, 3, False, 'One check per line, with the acceptable limit if any.') }}
+    {{ field('expected_output', 'Expected Output', val('expected_output')|trim, 2) }}
+    {{ field('common_mistakes', 'Common Mistakes to Avoid', val('common_mistakes')|trim, 3, False, 'One mistake per line.') }}
+    {{ field('verification_checklist', 'Checklist for Verification', val('verification_checklist')|trim, 3, False, 'Final points a supervisor ticks off, one per line.') }}
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">{{ _('Photographs, Videos and Reference Documents') }}</h2>
+    {% if attachments %}
+    <p class="help">{{ _('Existing files – tick to remove') }}</p>
+    {% for a in attachments %}<label class="inline"><input type="checkbox" name="remove_att" value="{{ a['id'] }}"> {{ a['original_name'] }} <span class="chip Draft">{{ a['kind'] }}</span></label>{% endfor %}
+    {% endif %}
+    <label for="files">{{ _('Add files') }}</label>
+    <input type="file" id="files" name="files" multiple accept="image/*,video/mp4,video/webm,video/quicktime,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+    <div class="help">{{ _('Photos, mp4/webm videos, PDF/Word/Excel/PowerPoint. Maximum 300 MB per upload.') }}</div>
+    {% if require_video %}<div class="help"><b>🎥 {{ _('At least one instructional video is required before you can submit for review.') }}</b></div>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">{{ _('Understanding Quiz (optional)') }}</h2>
+    <p class="help">{{ _('If you add questions, employees must score at least 70% before their acknowledgement is recorded.') }}</p>
+    <div class="builder" data-template="tpl-quiz">
+      <div class="rows">
+        {% for q in quiz or [] %}{% set qi = loop.index0 %}
+        <div class="brow"><div class="head"><span>{{ _('Question') }} <span class="num"></span></span><button type="button" class="btn red small del">✖</button></div>
+          <input type="text" name="q_text" value="{{ q['question'] }}" placeholder="{{ _('Question') }}">
+          {% for key, nm in (('opt_a','q_a'),('opt_b','q_b'),('opt_c','q_c'),('opt_d','q_d')) %}
+          <div class="qopt"><input type="radio" data-idx name="q_correct_{{ qi }}" value="{{ loop.index0 }}" {{ 'checked' if q['correct'] == loop.index0 }} aria-label="{{ _('Correct answer') }}"><input type="text" name="{{ nm }}" value="{{ q[key] or '' }}" placeholder="{{ _('Answer option') }} {{ 'ABCD'[loop.index0] }}"></div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn ghost add">＋ {{ _('Add question') }}</button>
+      <p class="help">{{ _('Select the round button next to the correct answer.') }}</p>
+    </div>
+  </div>
+
+  <div class="actions" style="position:sticky;bottom:78px;background:var(--bg);padding:8px 0">
+    <button class="btn ghost" name="action" value="save">💾 {{ _('Save as Draft') }}</button>
+    <button class="btn orange" name="action" value="submit">📤 {{ _('Submit for Review') }}</button>
+  </div>
+</form>
+
+<template id="tpl-step"><div class="brow"><div class="head"><span>{{ _('Step') }} <span class="num"></span></span><button type="button" class="btn red small del">✖</button></div>
+  <textarea name="step_text" rows="2"></textarea>
+  <label class="inline"><input type="checkbox" name="step_critical" data-idx value="0"> {{ _('CRITICAL – supervisor must verify') }}</label>
+  <label class="inline"><input type="checkbox" name="step_photo" data-idx value="0"> 📷 {{ _('Photo proof required') }}</label></div></template>
+<template id="tpl-quiz"><div class="brow"><div class="head"><span>{{ _('Question') }} <span class="num"></span></span><button type="button" class="btn red small del">✖</button></div>
+  <input type="text" name="q_text" placeholder="{{ _('Question') }}">
+  {% for nm in ('q_a','q_b','q_c','q_d') %}<div class="qopt"><input type="radio" data-idx name="q_correct_x" value="{{ loop.index0 }}" aria-label="{{ _('Correct answer') }}"><input type="text" name="{{ nm }}" placeholder="{{ _('Answer option') }} {{ 'ABCD'[loop.index0] }}"></div>{% endfor %}
+</div></template>
+{% endblock %}

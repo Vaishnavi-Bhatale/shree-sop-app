@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Report a process deviation') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('cmp.deviations') }}">← {{ _('Deviations') }}</a></p>
+<h1>{{ _('Report a process deviation') }}</h1>
+<div class="card"><form method="post">{{ csrf_input }}
+  <label for="sop" class="req">SOP</label>
+  <select id="sop" name="sop_id" required><option value="">{{ _('Select…') }}</option>{% for s in sops %}<option value="{{ s['id'] }}">{{ s['sop_no'] }} · {{ s['title'] }}</option>{% endfor %}</select>
+  <label for="step">{{ _('Step (optional)') }}</label>
+  <select id="step" name="step_id"><option value="">{{ _('Whole SOP / not sure') }}</option>
+    {% for s in sops %}<optgroup label="{{ s['sop_no'] }}">{% for st in steps[s['id']] %}<option value="{{ st['id'] }}">{{ st['step_no'] }}. {{ st['instruction'][:70] }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+  <div class="help">{{ _('Choose the step that belongs to the SOP selected above.') }}</div>
+  <label for="description" class="req">{{ _('What happened?') }}</label><textarea id="description" name="description" required></textarea>
+  <div class="actions"><button class="btn orange">{{ _('Report') }}</button></div></form></div>
+{% endblock %}

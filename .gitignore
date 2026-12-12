@@ -1,0 +1,26 @@
+# Application data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+secret_key
+FIRST_RUN_CREDENTIALS.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

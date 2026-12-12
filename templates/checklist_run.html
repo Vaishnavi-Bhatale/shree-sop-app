@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip, bar with context %}
+{% block title %}{{ sop['sop_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('chk.index') }}">← {{ _('Checklists') }}</a></p>
+<h1>{{ _('Checklist') }}: {{ sop['sop_no'] }}</h1>
+<p>{{ chip(run['status']) }} {{ run['person'] }} · {{ run['run_date']|fdate }} · {{ dname(sop, 'dept_') }}
+  <a class="small" href="{{ url_for('rev_view', rev_id=run['revision_id']) }}">{{ _('Open SOP') }}</a></p>
+{% if run['status'] == 'Returned' %}<div class="banner off">↩ {{ _('The supervisor rejected some steps. Redo only the rejected steps and submit again.') }}</div>{% endif %}
+{% if run['status'] == 'Submitted' %}<div class="banner info">⏳ {{ _('Waiting for the supervisor to verify the critical steps.') }} ({{ pending_verify }})</div>{% endif %}
+{% if run['status'] == 'Verified' %}<div class="card good"><b>✅ {{ _('Checklist completed') }}</b>{% if run['compliance_pct'] is not none %} · {{ _('Compliance') }} {{ run['compliance_pct']|round|int }}%{% endif %}<div class="small muted">{{ run['verified_at']|fdt }}</div></div>{% endif %}
+
+<div class="card"><div class="barrow"><div class="top"><span>{{ _('Steps answered') }}</span><b>{{ answered }}/{{ total }}</b></div>{{ bar((answered * 100 / total)|round|int if total else 0) }}</div>
+  {% if live_pct is not none %}<div class="small muted">{{ _('Compliance so far (critical steps count after verification)') }}: <b>{{ live_pct|round|int }}%</b></div>{% endif %}</div>
+
+{% for e in entries %}
+<div class="card" id="e{{ e['id'] }}" {% if e['verify_result'] == 'Rejected' %}style="border-left:6px solid var(--red)"{% elif e['is_critical'] %}style="border-left:6px solid var(--amber)"{% endif %}>
+  <div><b>{{ e['step_no'] }}.</b> {% if e['is_critical'] %}<span class="tag crit">{{ _('CRITICAL') }}</span>{% endif %}{% if e['photo_required'] %}<span class="tag photo">📷 {{ _('PHOTO PROOF') }}</span>{% endif %}{{ e['instruction']|para }}</div>
+
+  {% if e['result'] %}
+  <p style="margin:8px 0 0"><span class="chip {{ {'Completed':'Active','Not Completed':'Obsolete','Not Applicable':'Draft'}[e['result']] }}">{{ _(e['result']) }}</span>
+    <span class="small muted">{{ e['marker'] }} · {{ e['marked_at']|fdt }}</span></p>
+  {% if e['remarks'] %}<p class="small" style="margin:4px 0 0">💬 {{ e['remarks'] }}</p>{% endif %}
+  {% endif %}
+  {% if e['photo_stored_name'] %}<div class="media" style="margin-top:8px"><a href="{{ url_for('chk.photo', eid=e['id']) }}" target="_blank"><img src="{{ url_for('chk.photo', eid=e['id']) }}" alt="" loading="lazy" style="max-height:180px"></a></div>{% endif %}
+  {% if e['verify_result'] == 'Verified' %}<p class="small" style="color:var(--green);margin:6px 0 0">✔ {{ _('Verified by') }} {{ e['verifier'] }} · {{ e['verified_at']|fdt }}</p>
+  {% elif e['verify_result'] == 'Rejected' %}<p class="small" style="color:var(--red);margin:6px 0 0">✖ {{ _('Rejected by') }} {{ e['verifier'] }}: {{ e['verify_remarks'] }}</p>{% endif %}
+
+  {% if can_edit and (run['status'] == 'Open' or e['verify_result'] == 'Rejected') %}
+  <form method="post" action="{{ url_for('chk.entry_save', run_id=run['id'], eid=e['id']) }}" enctype="multipart/form-data">
+    {{ csrf_input }}
+    <label for="rm{{ e['id'] }}">{{ _('Remarks') }}</label>
+    <input type="text" id="rm{{ e['id'] }}" name="remarks" value="{{ e['remarks'] or '' }}" placeholder="{{ _('Required if not completed') }}">
+    <label for="ph{{ e['id'] }}">📷 {{ _('Photo') }}{% if e['photo_required'] %} ({{ _('required') }}){% endif %}</label>
+    <input type="file" id="ph{{ e['id'] }}" name="photo" accept="image/*" capture="environment">
+    <div class="row">
+      <button class="btn gr" name="result" value="Completed">✔ {{ _('Completed') }}</button>
+      <button class="btn rd" name="result" value="Not Completed">✖ {{ _('Not Completed') }}</button>
+      <button class="btn ghost" name="result" value="Not Applicable">– {{ _('Not Applicable') }}</button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if can_verify and needs_verification(e) %}
+    {% if me == e['marked_by'] or me == run['user_id'] %}
+    <p class="small muted">🔒 {{ _('Another supervisor must verify this step (you cannot verify your own work).') }}</p>
+    {% else %}
+    <form method="post" action="{{ url_for('chk.verify', run_id=run['id'], eid=e['id']) }}" style="border-top:1px dashed var(--line);margin-top:10px;padding-top:6px">
+      {{ csrf_input }}
+      <label for="vr{{ e['id'] }}">{{ _('Supervisor verification') }}</label>
+      <input type="text" id="vr{{ e['id'] }}" name="remarks" placeholder="{{ _('Remarks (required to reject)') }}">
+      <div class="row"><button class="btn gr" name="decision" value="Verified">✔ {{ _('Verify') }}</button><button class="btn rd" name="decision" value="Rejected">✖ {{ _('Reject') }}</button></div>
+    </form>
+    {% endif %}
+  {% elif needs_verification(e) and run['status'] in ('Submitted','Returned') %}
+  <p class="small muted">⏳ {{ _('Awaiting supervisor verification') }}</p>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% if can_edit %}
+<form method="post" action="{{ url_for('chk.submit', run_id=run['id']) }}" data-confirm="{{ _('Submit this checklist? You cannot change it after submitting.') }}">
+  {{ csrf_input }}<button class="btn orange block">📤 {{ _('Submit checklist') }}</button></form>
+{% endif %}
+{% endblock %}

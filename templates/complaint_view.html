@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_qa.html" import chip, history with context %}
+{% block title %}{{ c['complaint_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('cpl.index') }}">← {{ _('Complaints') }}</a></p>
+<h1>{{ c['complaint_no'] }} {{ chip(c['status']) }} {{ chip(c['severity']) }}</h1>
+<div class="card"><b>{{ c['customer_name'] }}</b>{% if c['contact'] %} · {{ c['contact'] }}{% endif %}
+  <p>{{ c['description']|para }}</p>
+  <div class="small muted">{% if c['product'] %}{{ c['product'] }} · {% endif %}{% if c['reference_no'] %}{{ c['reference_no'] }} · {% endif %}{{ c['received_date']|fdate }} · {{ dname(c, 'd') if c['dname'] else '-' }} · {{ c['logger'] }}</div>
+  {% if c['attachment_stored_name'] %}<p><a href="{{ url_for('cpl.file', cid=c['id']) }}">📎 {{ c['attachment_name'] }}</a></p>{% endif %}
+  {% for n in ncrs %}<div class="small">↳ <a href="{{ url_for('qa.ncr_view', ncr_id=n['id']) }}">{{ n['ncr_no'] }}</a> {{ chip(n['status']) }}</div>{% endfor %}</div>
+{% if c['status'] in ('Received','Under Investigation') %}
+<div class="card"><form method="post" action="{{ url_for('cpl.investigate', cid=c['id']) }}">{{ csrf_input }}
+  <label for="iv">{{ _('Investigation (what was found, root cause)') }}</label><textarea id="iv" name="investigation" required>{{ c['investigation'] or '' }}</textarea>
+  <div class="actions"><button class="btn small">{{ _('Save investigation') }}</button></div></form></div>
+{% elif c['investigation'] %}<div class="card"><b>{{ _('Investigation') }}</b><p>{{ c['investigation']|para }}</p></div>{% endif %}
+{% if c['status'] == 'Under Investigation' and c['investigation'] %}
+<div class="card"><form method="post" action="{{ url_for('cpl.respond', cid=c['id']) }}">{{ csrf_input }}
+  <label for="rt">{{ _('Reply sent to customer') }}</label><textarea id="rt" name="response_text" required></textarea>
+  <label for="rd">{{ _('Date of reply') }}</label><input type="date" id="rd" name="response_date" value="{{ today }}" min="{{ c['received_date'] }}" max="{{ today }}">
+  <div class="actions"><button class="btn small orange">{{ _('Save reply') }}</button></div></form></div>
+{% elif c['response_text'] %}<div class="card"><b>{{ _('Reply to customer') }}</b> ({{ c['response_date']|fdate }})<p>{{ c['response_text']|para }}</p></div>{% endif %}
+{% if can_ncr %}<div class="card"><form method="post" action="{{ url_for('cpl.to_ncr', cid=c['id']) }}">{{ csrf_input }}
+  <b>{{ _('Needs a formal corrective action?') }}</b>
+  <select name="severity">{% for v in severities %}<option {{ 'selected' if v==c['severity'] }}>{{ v }}</option>{% endfor %}</select>
+  <div class="actions"><button class="btn small ghost">{{ _('Raise NCR') }}</button></div></form></div>{% endif %}
+{% if c['status'] == 'Responded' and can_manage %}<div class="card"><form method="post" action="{{ url_for('cpl.close', cid=c['id']) }}">{{ csrf_input }}
+  <label for="cl">{{ _('Closure note') }}</label><textarea id="cl" name="note" required></textarea>
+  <div class="actions"><button class="btn small">{{ _('Close complaint') }}</button></div></form></div>
+{% elif c['status'] == 'Closed' %}<div class="card">✔ {{ c['closure_note'] }}<div class="small muted">{{ c['closed_at']|fdt }}</div></div>{% endif %}
+{{ history(evs) }}
+{{ discussion('complaint', c['id']) }}
+{% endblock %}

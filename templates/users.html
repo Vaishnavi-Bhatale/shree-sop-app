@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Users') }}{% endblock %}
+{% block content %}
+<h1>{{ _('Users') }}</h1>
+<form method="get" class="filters" style="grid-template-columns:1fr auto auto">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search name or Login ID') }}"><button class="btn">{{ _('Search') }}</button>
+  <a class="btn orange" href="{{ url_for('user_new') }}">＋ {{ _('Add user') }}</a>
+  <a class="btn ghost" href="{{ url_for('csvi.upload', kind='users') }}">⬆ CSV</a>
+</form>
+<div class="tablewrap"><table>
+  <tr><th>{{ _('Name') }}</th><th>{{ _('Role') }}</th><th>{{ _('Department') }}</th><th>{{ _('Last login') }}</th><th></th></tr>
+  {% for u in rows %}
+  <tr>
+    <td>{{ u['full_name'] }}{% if not u['is_active'] %} <span class="chip Obsolete">{{ _('Inactive') }}</span>{% endif %}<div class="small muted mono">{{ u['emp_code'] }}</div></td>
+    <td>{{ _(u['role']) }}</td><td>{{ dname(u, 'd') if u['dname'] else '-' }}</td><td class="small">{{ u['last_login']|fdt }}</td>
+    <td style="white-space:nowrap"><a class="btn small ghost" href="{{ url_for('user_edit', uid=u['id']) }}">{{ _('Edit') }}</a>
+      <form method="post" action="{{ url_for('user_reset_password', uid=u['id']) }}" style="display:inline" data-confirm="{{ _('Reset this password?') }}">{{ csrf_input }}<button class="btn small ghost">{{ _('Reset password') }}</button></form></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

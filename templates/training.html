@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_m.html" import bar with context %}
+{% block title %}{{ _('Training Records') }}{% endblock %}
+{% block content %}
+<h1>{{ _('SOP Training Records') }}</h1>
+<p class="muted small">{{ _('Employee-wise record of Active SOPs read, understood and trained.') }}</p>
+<form method="get" class="filters" style="grid-template-columns:1fr auto auto">
+  {% if not scoped %}
+  <select name="dept" aria-label="{{ _('Department') }}">
+    <option value="">{{ _('All departments') }}</option>
+    {% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if dept_id == d['id'] }}>{{ dname(d) }}</option>{% endfor %}
+  </select><button class="btn">{{ _('Filter') }}</button>
+  {% else %}<span></span><span></span>{% endif %}
+  <a class="btn ghost" href="{{ url_for('export_training', dept=dept_id) }}">⬇ {{ _('Export to Excel') }}</a>
+</form>
+<div class="tablewrap"><table>
+  <tr><th>{{ _('Employee') }}</th><th>{{ _('Department') }}</th><th>{{ _('Role') }}</th><th>{{ _('Done') }}</th><th>{{ _('Pending') }}</th><th style="min-width:120px">%</th></tr>
+  {% for r in rows %}
+  {% set total = (r['done'] or 0) + (r['pending'] or 0) %}
+  {% set pct = ((r['done'] or 0) * 100 / total)|round|int if total else None %}
+  <tr>
+    <td><a href="{{ url_for('training_user', uid=r['id']) }}">{{ r['full_name'] }}</a><div class="small muted mono">{{ r['emp_code'] }}</div></td>
+    <td>{{ dname(r) }}</td><td>{{ _(r['role']) }}</td><td>{{ r['done'] or 0 }}</td><td>{{ r['pending'] or 0 }}</td>
+    <td>{% if pct is none %}<span class="muted">–</span>{% else %}<b>{{ pct }}%</b>{{ bar(pct) }}{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">{{ _('No employees found.') }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

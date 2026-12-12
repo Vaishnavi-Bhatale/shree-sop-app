@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Deviations') }}{% endblock %}
+{% block content %}
+<h1>⚠ {{ _('Process Deviations') }}</h1>
+<div class="actions"><a class="btn orange" href="{{ url_for('cmp.deviation_new') }}">＋ {{ _('Report a process deviation') }}</a>
+  <a class="btn ghost" href="{{ url_for('cmp.deviations', status='all' if status == 'open' else 'open') }}">{{ _('Show all') if status == 'open' else _('Show open only') }}</a></div>
+{% for r in rows %}
+<div class="card" {% if r['status'] != 'Closed' %}style="border-left:6px solid var(--amber)"{% endif %}>
+  <div><b>{{ r['sop_no'] or '-' }}{% if r['step_no'] %} · {{ _('Step') }} {{ r['step_no'] }}{% endif %}</b> <span class="chip {{ 'Active' if r['status']=='Closed' else 'Review' }}">{{ _(r['status']) }}</span> <span class="chip Draft">{{ _(r['source']) }}</span></div>
+  <p style="margin:6px 0">{{ r['description'] }}</p>
+  <div class="small muted">{{ dname(r, 'd') if r['dname'] else '' }} · {{ r['reporter'] }} · {{ r['created_at']|fdt }}</div>
+  {% if r['status'] == 'Closed' %}<p class="small">✔ {{ r['closure_note'] }}</p>
+  {% elif r['status'] == 'In CAPA' %}<p class="small">↳ {{ _('Being handled through an NCR / CAPA.') }}</p>
+  {% elif can_close %}{% if can('raise_ncr') %}<form method="post" action="{{ url_for('qa.ncr_from_deviation', dev_id=r['id']) }}" style="margin-bottom:6px">{{ csrf_input }}
+    <select name="severity" style="width:auto"><option>Minor</option><option>Major</option><option>Critical</option></select> <button class="btn small ghost">{{ _('Raise NCR') }}</button></form>{% endif %}
+  <form method="post" action="{{ url_for('cmp.deviation_close', dev_id=r['id']) }}">{{ csrf_input }}
+    <label for="n{{ r['id'] }}">{{ _('What was done to resolve it?') }}</label><input type="text" id="n{{ r['id'] }}" name="note">
+    <div class="actions"><button class="btn small">{{ _('Close deviation') }}</button></div></form>{% endif %}
+</div>
+{% else %}<div class="card muted">{{ _('No deviations.') }}</div>{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,5 @@
+{% macro chip(s) %}<span class="chip {{ s|replace(' ','-') }}">{{ _(s) }}</span>{% endmacro %}
+{% macro history(evs) %}
+<h2>{{ _('History') }}</h2>
+<div class="card">{% for e in evs %}<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line,#e3e8ef)"><b>{{ e['ts']|fdt }}</b> · {{ e['user_name'] or '-' }}<br>{{ e['text'] }}</div>{% else %}<span class="muted">-</span>{% endfor %}</div>
+{% endmacro %}

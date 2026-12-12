@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip, bar with context %}
+{% block title %}{{ _('Checklists') }}{% endblock %}
+{% block content %}
+<h1>📋 {{ _('Daily SOP Checklists') }}</h1>
+
+{% if to_verify %}
+<div class="card warn"><h2 style="margin-top:0">🔎 {{ _('Waiting for your verification') }} ({{ to_verify|length }})</h2>
+  <div class="list">{% for r in to_verify %}
+  <a class="item" href="{{ url_for('chk.run_view', run_id=r['id']) }}"><div class="t">{{ r['sop_no'] }} · {{ r['title'] }}</div>
+    <div class="meta">{{ r['person'] }} · {{ r['run_date']|fdate }}</div></a>{% endfor %}</div></div>
+{% endif %}
+
+<h2>{{ _('My checklists') }}</h2>
+<div class="list">
+  {% for r in mine %}
+  <a class="item" href="{{ url_for('chk.run_view', run_id=r['id']) }}">
+    <div class="t">{{ r['sop_no'] }} · {{ r['title'] }}</div>
+    <div class="meta">{{ dname(r, 'd') }} · {{ r['run_date']|fdate }}{% if r['compliance_pct'] is not none %} · {{ r['compliance_pct']|round|int }}%{% endif %}</div>
+    <div style="margin-top:6px">{{ chip(r['status']) }}{% if r['assigned_by'] %} <span class="small muted">{{ _('Assigned by supervisor') }}</span>{% endif %}{% if r['status'] in ('Open','Returned') and r['run_date'] < today %} <span class="chip Obsolete">{{ _('Overdue') }}</span>{% endif %}</div>
+  </a>
+  {% else %}<div class="card muted">{{ _('No checklist started today.') }}</div>{% endfor %}
+</div>
+
+{% if available %}
+<h2>{{ _('Start a checklist') }}</h2>
+{% for s in available %}
+<form method="post" action="{{ url_for('chk.start', sop_id=s['id']) }}" class="card" style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+  {{ csrf_input }}
+  <div style="min-width:0"><b>{{ s['sop_no'] }}</b> · {{ s['title'] }}<div class="small muted">{{ dname(s, 'd') }}{% if s['daily_checklist'] %} · <b>{{ _('Daily') }}</b>{% endif %}</div></div>
+  <button class="btn orange">▶ {{ _('Start') }}</button>
+</form>
+{% endfor %}
+{% endif %}
+
+{% if assign_sops %}
+<h2>{{ _('Assign a checklist') }}</h2>
+<div class="card"><form method="post" action="{{ url_for('chk.assign') }}">{{ csrf_input }}
+  <div class="row2">
+    <div><label for="a_sop">SOP</label><select id="a_sop" name="sop_id" required>{% for s in assign_sops %}<option value="{{ s['id'] }}">{{ s['sop_no'] }} · {{ s['title'] }}</option>{% endfor %}</select></div>
+    <div><label for="a_user">{{ _('Employee') }}</label><select id="a_user" name="user_id" required>{% for p in assign_people %}<option value="{{ p['id'] }}">{{ p['full_name'] }} ({{ p['emp_code'] }})</option>{% endfor %}</select></div>
+    <div><label for="a_date">{{ _('Date') }}</label><input type="date" id="a_date" name="run_date" value="{{ today }}" min="{{ today }}"></div>
+  </div>
+  <div class="actions"><button class="btn">{{ _('Assign') }}</button></div></form></div>
+{% endif %}
+
+{% if team_today %}
+<h2>{{ _('Team checklists today') }}</h2>
+<div class="tablewrap"><table><tr><th>{{ _('Employee') }}</th><th>SOP</th><th>{{ _('Status') }}</th><th>%</th></tr>
+{% for r in team_today %}<tr><td>{{ r['person'] }}</td><td><a href="{{ url_for('chk.run_view', run_id=r['id']) }}">{{ r['sop_no'] }}</a></td><td>{{ chip(r['status']) }}</td><td>{{ (r['compliance_pct']|round|int ~ '%') if r['compliance_pct'] is not none else '-' }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+<p class="actions"><a class="btn ghost small" href="{{ url_for('cmp.deviation_new') }}">⚠ {{ _('Report a process deviation') }}</a></p>
+{% endblock %}

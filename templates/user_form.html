@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Add user') if new else _('Edit user') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('users') }}">← {{ _('Users') }}</a></p>
+<h1>{{ _('Add user') if new else _('Edit user') }}</h1>
+<div class="card">
+  <form method="post">{{ csrf_input }}
+    <div class="row2">
+      <div><label for="emp_code" class="req">{{ _('Login ID (Employee code)') }}</label><input type="text" id="emp_code" name="emp_code" value="{{ u['emp_code'] or '' }}" autocapitalize="characters" required></div>
+      <div><label for="full_name" class="req">{{ _('Full name') }}</label><input type="text" id="full_name" name="full_name" value="{{ u['full_name'] or '' }}" required></div>
+      <div><label for="role" class="req">{{ _('Role') }}</label>
+        <select id="role" name="role" required>{% for r in ROLES %}<option value="{{ r }}" {{ 'selected' if u['role'] == r }}>{{ _(r) }}</option>{% endfor %}</select></div>
+      <div><label for="department_id">{{ _('Department') }}</label>
+        <select id="department_id" name="department_id"><option value="">{{ _('None (Management / Admin)') }}</option>
+          {% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if u['department_id'] == d['id'] }}>{{ dname(d) }}</option>{% endfor %}</select>
+        <div class="help">{{ _('Required for Department Head, Supervisor and Employee.') }}</div></div>
+      <div><label for="designation">{{ _('Designation') }}</label><input type="text" id="designation" name="designation" value="{{ u['designation'] or '' }}"></div>
+      <div><label for="phone">{{ _('Mobile number') }}</label><input type="tel" id="phone" name="phone" value="{{ u['phone'] or '' }}"></div>
+      <div><label for="email">{{ _('Email') }}</label><input type="email" id="email" name="email" value="{{ u['email'] or '' }}"></div>
+      <div><label for="lang">{{ _('Preferred language') }}</label>
+        <select id="lang" name="lang"><option value="en" {{ 'selected' if u['lang'] == 'en' }}>English</option><option value="mr" {{ 'selected' if u['lang'] == 'mr' }}>मराठी</option></select></div>
+    </div>
+    {% if not new %}<label class="inline"><input type="checkbox" name="is_active" value="1" {{ 'checked' if u['is_active'] }}> {{ _('Active (can log in)') }}</label>{% endif %}
+    {% if new %}<p class="help">{{ _('A one-time password is generated. The user must change it at first login.') }}</p>{% endif %}
+    <div class="actions"><button class="btn orange">{{ _('Save') }}</button></div>
+  </form>
+</div>
+{% endblock %}

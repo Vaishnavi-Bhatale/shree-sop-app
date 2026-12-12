@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Assign SOP') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('sop_redirect', sop_id=sop['id']) }}">← {{ sop['sop_no'] }}</a></p>
+<h1>{{ _('Assign to other people') }}</h1>
+<p class="muted">{{ _('Everyone in') }} <b>{{ dname(sop) }}</b> {{ _('is assigned automatically. Add people from other departments who also need to follow this SOP.') }}</p>
+
+<div class="card">
+  <h3 style="margin-top:0">{{ _('Additionally assigned') }}</h3>
+  {% for u in assigned %}
+  <form method="post" class="actions" style="align-items:center;justify-content:space-between">{{ csrf_input }}
+    <input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ u['id'] }}">
+    <span>{{ u['full_name'] }} <span class="muted small">({{ u['emp_code'] }}{% if u['dname'] %} · {{ dname(u, 'd') }}{% endif %})</span></span>
+    <button class="btn ghost small">{{ _('Remove') }}</button>
+  </form>
+  {% else %}<p class="muted">{{ _('Nobody yet.') }}</p>{% endfor %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">{{ _('Add a person') }}</h3>
+  <form method="post">{{ csrf_input }}<input type="hidden" name="action" value="add">
+    <select name="user_id" required aria-label="{{ _('Person') }}">
+      <option value="">{{ _('Select…') }}</option>
+      {% for u in candidates %}<option value="{{ u['id'] }}">{{ u['full_name'] }} ({{ u['emp_code'] }}{% if u['dname'] %} · {{ dname(u, 'd') }}{% endif %})</option>{% endfor %}
+    </select>
+    <div class="actions"><button class="btn orange">{{ _('Assign') }}</button></div>
+  </form>
+</div>
+{% endblock %}

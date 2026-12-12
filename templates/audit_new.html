@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Plan an audit') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('aud.index') }}">← {{ _('Audits') }}</a></p>
+<h1>{{ _('Plan an audit') }}</h1>
+<div class="card"><form method="post">{{ csrf_input }}
+  <label for="department_id" class="req">{{ _('Department to audit') }}</label>
+  <select id="department_id" name="department_id" required>{% for d in depts %}<option value="{{ d['id'] }}">{{ dname(d) }}</option>{% endfor %}</select>
+  <label for="sop_id">SOP ({{ _('optional') }})</label>
+  <select id="sop_id" name="sop_id"><option value="">{{ _('General department audit (observations only)') }}</option>{% for s in sops %}<option value="{{ s['id'] }}">{{ s['sop_no'] }} · {{ s['title'] }}</option>{% endfor %}</select>
+  <div class="help">{{ _('Choose an SOP that belongs to the selected department. Each of its steps is then checked one by one.') }}</div>
+  <label for="auditor_id" class="req">{{ _('Auditor') }}</label>
+  <select id="auditor_id" name="auditor_id">{% for a in auditors %}<option value="{{ a['id'] }}" {{ 'selected' if a['id'] == current_user['id'] }}>{{ a['full_name'] }} ({{ a['emp_code'] }})</option>{% endfor %}</select>
+  <div class="help">{{ _('Pick someone from another department where possible, so the audit is impartial.') }}</div>
+  <label for="audit_date" class="req">{{ _('Audit date') }}</label><input type="date" id="audit_date" name="audit_date" value="{{ today }}" required>
+  <div class="actions"><button class="btn orange">{{ _('Plan audit') }}</button></div></form></div>
+{% endblock %}

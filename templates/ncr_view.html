@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_comments.html" import discussion with context %}
+{% from "_qa.html" import chip, history with context %}
+{% block title %}{{ n['ncr_no'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('qa.ncr_list') }}">← NCR</a></p>
+<h1>{{ n['ncr_no'] }} {{ chip(n['status']) }} {{ chip(n['severity']) }}</h1>
+<div class="card"><b>{{ n['title'] }}</b>
+  <p>{{ n['description']|para }}</p>
+  <div class="small muted">{{ _(n['source']) }} · {{ dname(n, 'd') if n['dname'] else '-' }}{% if n['sop_no'] %} · {{ n['sop_no'] }}{% endif %} · {{ n['raiser'] }} · {{ n['created_at']|fdt }}</div>
+  {% if dev %}<div class="small">↳ {{ _('From deviation') }} #{{ dev['id'] }}</div>{% endif %}
+  {% if cpl %}<div class="small">↳ <a href="{{ url_for('cpl.view', cid=cpl['id']) }}">{{ cpl['complaint_no'] }}</a></div>{% endif %}</div>
+<h2>{{ _('Containment (immediate action)') }}</h2>
+<div class="card">
+  {% if n['containment'] %}<p>{{ n['containment']|para }}</p><div class="small muted">{{ n['containment_at']|fdt }}</div>{% endif %}
+  {% if n['status'] != 'Closed' %}<form method="post" action="{{ url_for('qa.ncr_containment', ncr_id=n['id']) }}">{{ csrf_input }}
+    <textarea name="containment" required>{{ n['containment'] or '' }}</textarea><div class="actions"><button class="btn small">{{ _('Save') }}</button></div></form>{% endif %}</div>
+<h2>CAPA</h2>
+{% for c in capas %}<a class="card" style="display:block;color:inherit;text-decoration:none" href="{{ url_for('qa.capa_view', capa_id=c['id']) }}">
+  <b>{{ c['capa_no'] }}</b> {{ chip(c['status']) }} <span class="small muted">{{ c['responsible'] }} · {{ _('Target') }} {{ c['target_date']|fdate }}</span></a>
+{% else %}<div class="card muted">{{ _('No CAPA yet.') }}</div>{% endfor %}
+{% if can_capa %}<div class="card"><form method="post" action="{{ url_for('qa.capa_from_ncr', ncr_id=n['id']) }}">{{ csrf_input }}
+  <b>{{ _('Start a CAPA') }}</b>
+  <label for="rp">{{ _('Responsible person') }}</label>
+  <select id="rp" name="responsible" required>{% for p in people %}<option value="{{ p['id'] }}">{{ p['full_name'] }} ({{ p['emp_code'] }})</option>{% endfor %}</select>
+  <label for="ty">{{ _('Type') }}</label><select id="ty" name="capa_type"><option>Corrective</option><option>Preventive</option></select>
+  <label for="td">{{ _('Target date') }}</label><input type="date" id="td" name="target_date" min="{{ today }}" required>
+  <div class="actions"><button class="btn small orange">{{ _('Create CAPA') }}</button></div></form></div>{% endif %}
+{% if n['status'] == 'Closed' %}<div class="card">✔ {{ n['closure_note'] }}<div class="small muted">{{ n['closed_at']|fdt }}</div></div>
+{% elif can_close %}<div class="card"><form method="post" action="{{ url_for('qa.ncr_close', ncr_id=n['id']) }}">{{ csrf_input }}
+  <b>{{ _('Close NCR') }}</b>{% if open_capa %}<div class="help">{{ _('All CAPA must be closed first.') }}</div>{% endif %}
+  <label for="cn">{{ _('Closure note') }}</label><textarea id="cn" name="note" required></textarea>
+  <div class="actions"><button class="btn small">{{ _('Close NCR') }}</button></div></form></div>{% endif %}
+{{ history(evs) }}
+{{ discussion('ncr', n['id']) }}
+{% endblock %}

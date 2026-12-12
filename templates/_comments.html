@@ -1,0 +1,18 @@
+{% macro discussion(entity, eid) %}
+{% set cms = comments_for(entity, eid) %}
+<h2 id="comments">💬 {{ _('Comments') }} {% if cms %}<span class="muted small">({{ cms|length }})</span>{% endif %}</h2>
+<div class="card">
+  {% for c in cms %}
+  <div style="padding:6px 0;border-bottom:1px solid var(--line,#e3e8ef)">
+    <div class="small"><b>{{ c['user_name'] }}</b> <span class="muted">· {{ c['created_at']|fdt }}</span></div>
+    <div>{{ c['body']|string|para }}</div>
+    {% if c['attachment_stored_name'] %}<div class="small"><a href="{{ url_for('dsc.comment_file', cid=c['id']) }}">📎 {{ c['attachment_name'] }}</a></div>{% endif %}
+  </div>
+  {% else %}<span class="muted">{{ _('No comments yet.') }}</span>{% endfor %}
+  <form method="post" action="{{ url_for('dsc.add_comment', entity=entity, eid=eid) }}" enctype="multipart/form-data" style="margin-top:10px">{{ csrf_input }}
+    <textarea name="body" rows="3" maxlength="2000" required placeholder="{{ _('Write a comment or ask a question…') }}"></textarea>
+    <div style="margin:6px 0"><input type="file" name="attachment" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></div>
+    <button class="btn small" type="submit">{{ _('Add comment') }}</button>
+  </form>
+</div>
+{% endmacro %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ _('How it works') }}{% endblock %}
+{% block content %}
+{% if lang == 'mr' %}
+<h1>📖 हे कसे चालते</h1>
+<p>ISO 9001 म्हणजे सोपे चक्र: <b>लिहा → करा → पुरावा ठेवा → तपासा → सुधारा.</b> हे सॉफ्टवेअर प्रत्येक पायरीचा पुरावा आपोआप ठेवते.</p>
+<div class="card"><b>चक्र</b><ol>
+<li><b>लिहा:</b> SOP तयार करा, पुनरावलोकन व मंजुरी द्या, "Active" करा. कामगारांना फक्त Active SOP दिसते.</li>
+<li><b>शिकवा:</b> कामगार "वाचले व समजले" वर टिक करतो आणि प्रश्नमंजुषा सोडवतो.</li>
+<li><b>करा:</b> रोजची चेकलिस्ट भरा. महत्त्वाच्या (Critical) पायऱ्यांना पर्यवेक्षक तपासणी करतात.</li>
+<li><b>तपासा:</b> अनुपालन व KPI डॅशबोर्ड, अंतर्गत ऑडिट, व्यवस्थापन आढावा.</li>
+<li><b>सुधारा:</b> चूक झाली तर Deviation → NCR → CAPA. मूळ कारण शोधा, उपाय करा, काही दिवसांनी परिणामकारकता तपासा.</li>
+</ol></div>
+<h2>प्रत्येकाने काय करायचे</h2>
+<div class="card"><b>कर्मचारी:</b> नवीन SOP वाचा व टिक करा · रोजची चेकलिस्ट भरा · चूक दिसली तर "Deviation" नोंदवा · सुधारणेची कल्पना "Improve" मध्ये द्या.</div>
+<div class="card"><b>पर्यवेक्षक:</b> महत्त्वाच्या पायऱ्या तपासा · Deviation बंद करा किंवा NCR करा · तक्रार नोंदवा · कॅलिब्रेशन, देखभाल, ट्रेसेबिलिटी नोंदी ठेवा.</div>
+<div class="card"><b>विभागप्रमुख:</b> SOP तयार करा · CAPA तपासा · सूचना मंजूर करा · विभागाची उद्दिष्टे, जोखीम व कौशल्य नोंदी.</div>
+<div class="card"><b>QMS व्यवस्थापक:</b> ऑडिट करा · SOP ला ISO कलमे जोडा · परिणामकारकता तपासा · व्यवस्थापन आढावा, धोरण, दस्तऐवज, पुरवठादार नोंदी.</div>
+<div class="card"><b>व्यवस्थापन:</b> KPI व अनुपालन पहा · गंभीर NCR बंद करा · आढावा सभा नोंदवा.</div>
+<h2>ऑडिटरसाठी</h2>
+<p>"ISO 9001" पानावर कोणत्या कलमाला कोणता SOP जोडला ते दिसते. "Quality System" पानावर प्रत्येक नोंदवही व तिची स्थिती दिसते. सर्व नोंदींना तारीख, व्यक्ती व इतिहास असतो; ऑडिट ट्रेल बदलता येत नाही.</p>
+<p class="muted small">टीप: हे सॉफ्टवेअर पुरावा ठेवते; प्रत्यक्ष काम खरे व वेळेवर भरणे ही तुमच्या लोकांची जबाबदारी आहे.</p>
+{% else %}
+<h1>📖 How it works</h1>
+<p>ISO 9001 is a simple cycle: <b>write it → do it → keep proof → check it → improve it.</b> This software keeps the proof of every step automatically.</p>
+<div class="card"><b>The cycle</b><ol>
+<li><b>Write:</b> create the SOP, get it reviewed and approved, make it Active. Workers only see Active SOPs.</li>
+<li><b>Teach:</b> each worker ticks "Read &amp; Understood" and takes the quiz.</li>
+<li><b>Do:</b> fill the daily checklist. A supervisor verifies the critical steps.</li>
+<li><b>Check:</b> compliance and KPI dashboards, internal audits, management review.</li>
+<li><b>Improve:</b> when something goes wrong: Deviation → NCR → CAPA. Find the root cause, fix it, and check after some weeks that it stayed fixed.</li>
+</ol></div>
+<h2>What each person does</h2>
+<div class="card"><b>Employee:</b> read and tick new SOPs · fill the daily checklist · report a deviation when something is wrong · give improvement ideas under "Improve".</div>
+<div class="card"><b>Supervisor:</b> verify critical steps · close a deviation or raise an NCR · log customer complaints · keep calibration, maintenance and traceability records.</div>
+<div class="card"><b>Department head:</b> create SOPs · verify CAPA · approve suggestions · keep the department's objectives, risks and skill records.</div>
+<div class="card"><b>QMS manager:</b> run audits · tag SOPs to ISO clauses · check CAPA effectiveness · keep management review, policy, documents and supplier records.</div>
+<div class="card"><b>Management:</b> read the KPI and compliance dashboards · close Critical NCRs · record the management review.</div>
+<h2>For the auditor</h2>
+<p>The "ISO 9001" page shows which SOP covers which clause. The "Quality System" page shows every register and its status. Every record has a date, a person and a history, and the audit trail cannot be edited.</p>
+<p class="muted small">Note: the software keeps the proof; filling it in truthfully and on time is still up to your people.</p>
+{% endif %}
+{% endblock %}

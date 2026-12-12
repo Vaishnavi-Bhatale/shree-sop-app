@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Departments') }}{% endblock %}
+{% block content %}
+<h1>{{ _('Departments') }}</h1>
+<div class="card">
+  <h3 style="margin-top:0">＋ {{ _('Add department') }}</h3>
+  <form method="post">{{ csrf_input }}
+    <div class="row2">
+      <div><label for="name" class="req">{{ _('Name (English)') }}</label><input type="text" id="name" name="name" required></div>
+      <div><label for="name_mr">{{ _('Name (Marathi)') }}</label><input type="text" id="name_mr" name="name_mr"></div>
+      <div><label for="code" class="req">{{ _('Short code') }}</label><input type="text" id="code" name="code" maxlength="6" required><div class="help">{{ _('Used in SOP numbers, e.g. SOP-LSR-001') }}</div></div>
+    </div>
+    <div class="actions"><button class="btn orange">{{ _('Add') }}</button></div>
+  </form>
+</div>
+<div class="tablewrap"><table>
+  <tr><th>{{ _('Code') }}</th><th>{{ _('Department') }}</th><th>{{ _('Users') }}</th><th>SOPs</th><th></th></tr>
+  {% for d in rows %}
+  <tr><td class="mono">{{ d['code'] }}</td>
+    <td>{{ dname(d) }}{% if not d['is_active'] %} <span class="chip Obsolete">{{ _('Inactive') }}</span>{% endif %}<div class="small muted">{{ d['name'] if lang == 'mr' else (d['name_mr'] or '') }}</div></td>
+    <td>{{ d['n_users'] }}</td><td>{{ d['n_sops'] }}</td>
+    <td style="white-space:nowrap"><a class="btn small ghost" href="{{ url_for('department_edit', dept_id=d['id']) }}">{{ _('Edit') }}</a>
+      <form method="post" action="{{ url_for('department_delete', dept_id=d['id']) }}" style="display:inline" data-confirm="{{ _('Remove this department?') }}">{{ csrf_input }}<button class="btn small red">{{ _('Remove') }}</button></form></td></tr>
+  {% endfor %}
+</table></div>
+<p class="help">{{ _('Departments that already have users or SOPs are deactivated instead of deleted, so history stays intact.') }}</p>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip with context %}
+{% block title %}{{ _('SOP Library') }}{% endblock %}
+{% block content %}
+<h1>{{ _('SOP Library') }}</h1>
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search SOP number, title, process or step…') }}" aria-label="{{ _('Search') }}">
+  <select name="dept" aria-label="{{ _('Department') }}">
+    <option value="">{{ _('All departments') }}</option>
+    {% for d in depts %}<option value="{{ d['id'] }}" {{ 'selected' if dept_id == d['id'] }}>{{ dname(d) }}</option>{% endfor %}
+  </select>
+  {% if privileged_view %}
+  <select name="status" aria-label="{{ _('Status') }}">
+    <option value="">{{ _('All statuses') }}</option>
+    {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ _(s) }}</option>{% endfor %}
+  </select>
+  {% else %}<span></span>{% endif %}
+  <button class="btn">{{ _('Search') }}</button>
+</form>
+
+<div class="actions">
+  {% if can('create_sop') %}<a class="btn orange" href="{{ url_for('sop_new') }}">＋ {{ _('Create new SOP') }}</a>
+  <a class="btn ghost" href="{{ url_for('csvi.upload', kind='sops') }}">⬆ CSV</a>{% endif %}
+  {% if can('export') %}<a class="btn ghost" href="{{ url_for('export_sops') }}">⬇ {{ _('Export to Excel') }}</a>{% endif %}
+</div>
+
+<p class="muted small">{{ rows|length }} {{ _('SOP(s) found') }}</p>
+<div class="list">
+  {% for r in rows %}
+  <a class="item" href="{{ url_for('rev_view', rev_id=r['rev_id']) }}">
+    <div class="t">{{ r['sop_no'] }} · {{ r['title'] }}</div>
+    <div class="meta">{{ dname(r) }} · {{ r['process_name'] }} · {{ _('Revision') }} {{ r['rev_no'] }}</div>
+    <div style="margin-top:6px">{{ chip(r['status']) }}
+      {% if r['open_revs'] and r['status'] == 'Active' and privileged_view %}<span class="chip Under-Review">{{ _('Revision in progress') }}</span>{% endif %}</div>
+  </a>
+  {% else %}
+  <div class="card">{{ _('No SOPs found.') }}{% if not privileged_view %} {{ _('Only approved, active SOPs for your department or assignment are shown.') }}{% endif %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

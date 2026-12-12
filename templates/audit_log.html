@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Audit Trail') }}{% endblock %}
+{% block content %}
+<h1>🧾 {{ _('Audit Trail') }}</h1>
+<p class="muted small">{{ _('Read-only record of important activity. Entries cannot be edited or deleted.') }}</p>
+<form method="get" class="filters" style="grid-template-columns:1fr 1fr auto">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ _('Search person or details') }}">
+  <select name="action"><option value="">{{ _('All actions') }}</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select>
+  <button class="btn">{{ _('Filter') }}</button>
+</form>
+<div class="tablewrap"><table>
+  <tr><th>{{ _('When') }}</th><th>{{ _('Who') }}</th><th>{{ _('Action') }}</th><th>{{ _('Details') }}</th></tr>
+  {% for r in rows %}<tr><td class="small">{{ r['ts']|fdt }}</td><td>{{ r['user_name'] }}</td><td class="mono small">{{ r['action'] }}</td><td class="small">{{ r['details'] or '' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">{{ _('No entries.') }}</td></tr>{% endfor %}
+</table></div>
+<div class="actions">
+  {% if page > 1 %}<a class="btn ghost small" href="{{ url_for('audit_log', page=page-1, q=q, action=action) }}">← {{ _('Newer') }}</a>{% endif %}
+  {% if page * 100 < total %}<a class="btn ghost small" href="{{ url_for('audit_log', page=page+1, q=q, action=action) }}">{{ _('Older') }} →</a>{% endif %}
+  <span class="muted small">{{ total }} {{ _('entries') }}</span>
+</div>
+{% endblock %}

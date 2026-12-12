@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ _('CSV import') }}{% endblock %}
+{% block content %}
+<h1>⬆ {{ _('CSV import') }}</h1>
+<p class="muted small">{{ _('Fill many records at once from an Excel / CSV list. Every file is checked first; nothing is saved unless all rows are correct.') }}</p>
+{% for k, icon, t in items %}
+<a class="card" href="{{ url_for('csvi.upload', kind=k) }}" style="display:block;color:inherit;text-decoration:none"><b>{{ icon }} {{ _(t) }}</b></a>
+{% endfor %}
+{% endblock %}

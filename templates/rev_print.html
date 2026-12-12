@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="{{ 'mr' if lang == 'mr' else 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ sop['sop_no'] }} Rev {{ rev['rev_no'] }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>body{padding:0;background:#fff} main{padding:16px;max-width:900px}
+.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #16283f;padding-bottom:8px;margin-bottom:10px}
+.hdr b{font-size:1.3rem;color:#16283f} table.meta{min-width:0;margin-bottom:10px} table.meta td{border:1px solid #bbb;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<div class="hdr"><b>SHREE HOSPITAL EQUIPMENT · SOP</b><span class="small">{{ _('Printed') }}: {{ now_text|fdt }}</span></div>
+{% if rev['status'] != 'Active' %}<div class="banner off">{{ _(rev['status']) }} – {{ _('NOT AN OFFICIAL WORKING COPY') }}</div>{% endif %}
+<h1>{{ rev['title'] }}</h1>
+<table class="meta">
+<tr><td><b>{{ _('SOP Number / Unique ID') }}</b><br>{{ sop['sop_no'] }}</td><td><b>{{ _('Department') }}</b><br>{{ dname(sop, 'dept_') }}</td><td><b>{{ _('Revision Number') }}</b><br>{{ rev['rev_no'] }}</td><td><b>{{ _('Status') }}</b><br>{{ _(rev['status']) }}</td></tr>
+<tr><td><b>{{ _('Process Name') }}</b><br>{{ rev['process_name'] }}</td><td><b>{{ _('Created By') }}</b><br>{{ created_by }}<br>{{ rev['created_at']|fdate }}</td><td><b>{{ _('Approved By') }}</b><br>{{ approved_by or '-' }}<br>{{ rev['approved_at']|fdate }}</td><td><b>{{ _('Last Updated Date') }}</b><br>{{ rev['updated_at']|fdate }}</td></tr>
+</table>
+<div class="sec"><h3>{{ _('Purpose') }}</h3>{{ rev['purpose']|para }}</div>
+<div class="sec"><h3>{{ _('Scope') }}</h3>{{ rev['scope']|para }}</div>
+<div class="sec"><h3>{{ _('Responsibility') }}</h3>{{ rev['responsibility']|para }}</div>
+{% if rev['tools_materials'] %}<div class="sec"><h3>{{ _('Required Tools & Materials') }}</h3><ul>{% for l in rev['tools_materials']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['safety_precautions'] %}<div class="sec safety"><h3>{{ _('Safety Precautions') }}</h3><ul>{% for l in rev['safety_precautions']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+<h2>{{ _('Step-by-step Work Instructions') }}</h2>
+<ol class="steps">{% for s in steps %}<li><div>{% if s['is_critical'] %}<span class="tag crit">{{ _('CRITICAL') }}</span>{% endif %}{{ s['instruction']|para }}</div></li>{% endfor %}</ol>
+{% if rev['quality_checkpoints'] %}<div class="sec quality"><h3>{{ _('Quality Checkpoints') }}</h3><ul>{% for l in rev['quality_checkpoints']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['expected_output'] %}<div class="sec"><h3>{{ _('Expected Output') }}</h3>{{ rev['expected_output']|para }}</div>{% endif %}
+{% if rev['common_mistakes'] %}<div class="sec mistakes"><h3>{{ _('Common Mistakes to Avoid') }}</h3><ul>{% for l in rev['common_mistakes']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+{% if rev['verification_checklist'] %}<div class="sec"><h3>{{ _('Checklist for Verification') }}</h3><ul style="list-style:'☐ ';">{% for l in rev['verification_checklist']|lines %}<li>{{ l }}</li>{% endfor %}</ul></div>{% endif %}
+<p class="noprint"><button class="btn" id="printbtn">🖨 {{ _('Print / Save as PDF') }}</button></p>
+</main>
+<script src="{{ url_for('static', filename='print.js') }}"></script>
+</body>
+</html>

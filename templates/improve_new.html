@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Suggest an improvement') }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('imp.index') }}">← {{ _('Improve') }}</a></p>
+<h1>{{ _('Suggest an improvement') }}</h1>
+<div class="card"><form method="post" enctype="multipart/form-data">{{ csrf_input }}
+  <label for="s">SOP ({{ _('optional') }})</label>
+  <select id="s" name="sop_id"><option value="">-</option>{% for s in sops %}<option value="{{ s['id'] }}">{{ s['sop_no'] }} · {{ s['title'] }}</option>{% endfor %}</select>
+  <label class="req" for="p">{{ _('Existing problem') }}</label><textarea id="p" name="existing_problem" required></textarea>
+  <label for="c">{{ _('How is it done today?') }}</label><textarea id="c" name="current_process"></textarea>
+  <label class="req" for="i">{{ _('Your suggestion') }}</label><textarea id="i" name="suggested_improvement" required></textarea>
+  <label for="b">{{ _('Expected benefit') }}</label><input id="b" name="expected_benefit">
+  <label for="e">{{ _('Estimated saving (time / money)') }}</label><input id="e" name="estimated_saving">
+  <label for="a">{{ _('Photo or document (optional)') }}</label><input type="file" id="a" name="attachment" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+  <div class="actions"><button class="btn orange">{{ _('Submit') }}</button></div></form></div>
+{% endblock %}

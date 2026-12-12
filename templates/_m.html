@@ -1,0 +1,13 @@
+{% macro chip(status) -%}
+<span class="chip {{ status|replace(' ', '-') }}">{{ _(status) }}</span>
+{%- endmacro %}
+
+{% macro bar(pct) -%}
+<div class="bar {{ 'low' if pct is not none and pct < 50 else ('mid' if pct is not none and pct < 80 else '') }}"><i style="width:{{ pct or 0 }}%"></i></div>
+{%- endmacro %}
+
+{% macro field(name, label, value='', rows=3, required=False, help='') -%}
+<label for="f_{{ name }}" class="{{ 'req' if required }}">{{ _(label) }}</label>
+<textarea id="f_{{ name }}" name="{{ name }}" rows="{{ rows }}">{{ value or '' }}</textarea>
+{% if help %}<div class="help">{{ _(help) }}</div>{% endif %}
+{%- endmacro %}

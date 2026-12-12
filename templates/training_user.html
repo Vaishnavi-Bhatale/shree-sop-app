@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_m.html" import chip with context %}
+{% block title %}{{ target['full_name'] }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('training') }}">← {{ _('Training Records') }}</a></p>
+<h1>{{ target['full_name'] }}</h1>
+<p class="muted">{{ target['emp_code'] }} · {{ _(target['role']) }} · {{ dname(target, 'd') }}</p>
+<div class="tablewrap"><table>
+  <tr><th>SOP</th><th>{{ _('Rev') }}</th><th>{{ _('Status') }}</th><th>{{ _('Assigned') }}</th><th>{{ _('First opened') }}</th><th>{{ _('Completed') }}</th><th>{{ _('Quiz') }}</th></tr>
+  {% for r in rows %}
+  <tr><td><a href="{{ url_for('rev_view', rev_id=r['revision_id']) }}">{{ r['sop_no'] }}</a><div class="small muted">{{ r['title'] }}</div></td>
+    <td>{{ r['rev_no'] }}</td><td>{{ chip(r['status']) }}</td><td>{{ r['assigned_at']|fdt }}</td><td>{{ r['opened_at']|fdt }}</td><td>{{ r['completed_at']|fdt }}</td>
+    <td>{% if r['quiz_total'] %}{{ r['quiz_score'] }}/{{ r['quiz_total'] }}{% else %}-{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">{{ _('No records.') }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

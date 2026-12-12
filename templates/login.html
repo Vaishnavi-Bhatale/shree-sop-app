@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Login') }}{% endblock %}
+{% block bodyclass %}login{% endblock %}
+{% block shell %}
+<div class="loginwrap">
+  <div class="logo">
+    <h1>SHREE SOP</h1>
+    <p>{{ _('Standardization & Continuous Improvement System') }}</p>
+    <p><i>{{ _('Standardize Every Process. Improve Every Day.') }}</i></p>
+  </div>
+  <div class="card">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ _(m) }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" autocomplete="off">
+      {{ csrf_input }}
+      <label for="emp_code">{{ _('Login ID (Employee code)') }}</label>
+      <input type="text" id="emp_code" name="emp_code" autocapitalize="characters" autocomplete="username" required autofocus>
+      <label for="password">{{ _('Password') }}</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <div class="actions"><button class="btn orange block">{{ _('Log in') }}</button></div>
+    </form>
+    <p class="center"><a href="{{ url_for('set_lang', code='en' if lang == 'mr' else 'mr') }}">{{ 'English' if lang == 'mr' else 'मराठी' }}</a></p>
+    <p class="muted small center">{{ _('Shree Hospital Equipment, Ichalkaranji') }}</p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
